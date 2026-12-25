@@ -46,6 +46,18 @@
     void board.getBoundingClientRect();
     board.classList.add("play");
   };
+  const marks = [...document.querySelectorAll("mark")];
+  if (!still && self.IntersectionObserver) {
+    const swipe = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        swipe.unobserve(target);
+        target.classList.add("lit");
+        target.classList.remove("dry");
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    for (const mark of marks) { mark.classList.add("dry"); swipe.observe(mark); }
+  }
   const boards = [...document.querySelectorAll(".board, .scene")];
   if (!still && self.IntersectionObserver) {
     const seen = new IntersectionObserver((entries) => {

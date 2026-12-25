@@ -30,6 +30,12 @@ def e(value) -> str:
     return escape(str(value or ""), quote=True)
 
 
+def marked(text: str, mark: str | None) -> str:
+    """Escaped text with one phrase highlighted. Older digests have no phrase."""
+    before, found, after = text.partition(mark) if mark else (text, "", "")
+    return f"{e(before)}<mark>{e(found)}</mark>{e(after)}" if found else e(text)
+
+
 def link(url: str) -> str:
     return e(url) if urlsplit(url or "").scheme in ("http", "https") else ""
 
@@ -134,7 +140,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
     if verdict["sections"]:
         sections = "<p>Go straight to: " + "; ".join(e(s) for s in verdict["sections"]) + "</p>"
     points = "".join(
-        f'<li><h3>{e(p["point"])}</h3><p>{e(p["detail"])}</p>'
+        f'<li><h3>{marked(p["point"], p.get("mark"))}</h3><p>{e(p["detail"])}</p>'
         f'<span class="tag {e(p["strength"])}">{STRENGTH[p["strength"]]}</span>{receipt(p)}</li>'
         for p in digest["points"]
     )
@@ -159,7 +165,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
     original = f'<a class="button" href="{url}" rel="noreferrer">Open the original</a>' if url else ""
     minutes = digest_minutes(digest)
     return f"""<main class="digest" data-id="{e(digest["id"])}">
-<header><p>{e(digest["topic"])}</p><h1>{e(digest["headline"])}</h1><p class="gist">{e(digest["gist"])}</p>
+<header><p>{e(digest["topic"])}</p><h1>{e(digest["headline"])}</h1><p class="gist">{marked(digest["gist"], digest.get("gist_mark"))}</p>
 <div class="box verdict {e(verdict["call"])}"><b>{VERDICTS[verdict["call"]]}</b><p>{e(verdict["why"])}</p>{sections}</div>
 <p class="time"><b>{minutes} min</b> here, <b>{source["minutes"]} min</b> for the original. {byline}</p></header>
 {"".join(f'<p class="warn">{e(n)}</p>' for n in notes)}

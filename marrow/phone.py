@@ -39,6 +39,15 @@ def md(value) -> str:
     return text.replace("@", "@\u200b")
 
 
+def md_marked(text: str, mark: str | None) -> str:
+    """GitHub comments have no highlighter, so the phrase is bold there."""
+    before, found, after = text.partition(mark) if mark else (text, "", "")
+    if not found.strip():
+        return md(text)
+    gap = " " if before.endswith(" ") else ""
+    return f"{md(before)}{gap}**{md(found)}**{' ' if after.startswith(' ') else ''}{md(after)}"
+
+
 def pack(digest: dict) -> str:
     raw = zlib.compress(json.dumps(digest, ensure_ascii=False).encode(), 9)
     return f"<!-- marrow:{base64.b64encode(raw).decode()} -->"
@@ -61,7 +70,7 @@ def comment(digest: dict) -> str:
     lines = [f"## {md(digest['headline'])}", f"**{VERDICTS[verdict['call']]}.** {md(verdict['why'])}"]
     if verdict["sections"]:
         lines.append("Go straight to: " + "; ".join(md(s) for s in verdict["sections"]))
-    lines.append(md(digest["gist"]))
+    lines.append(md_marked(digest["gist"], digest.get("gist_mark")))
     original = f"[Original]({link(source['url']).replace(')', '%29')})" if link(source["url"]) else "Original"
     lines.append(f"_{digest_minutes(digest)} min here. {original}: {source['minutes']} min._")
     lines += [f"> ⚠️ {md(w)}" for w in source["warnings"]]

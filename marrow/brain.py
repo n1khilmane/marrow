@@ -22,6 +22,9 @@ How to write:
 - Every number must appear in the article. Do not calculate new ones.
 - No hype, no filler, no "this article discusses".
 
+Highlighting: a reader who sees only the highlighted words should still get the message.
+Pick the words that carry the news, not the subject or a filler phrase.
+
 Choosing the verdict:
 - skip: little new or poorly supported. Most opinion threads and announcements land here.
 - enough: the ideas survive summarising. This is the usual answer for a good article.
