@@ -1,10 +1,11 @@
 """Command line entry point."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
-from . import brain, fetch, library, pipeline, render, server
+from . import brain, fetch, library, phone, pipeline, render, server
 from .schema import VERDICTS
 
 
@@ -45,6 +46,23 @@ def cmd_build(args) -> None:
     print(f"Built {len(digests)} digests. Open {(out / 'index.html').resolve()}")
 
 
+def cmd_sync(args) -> None:
+    print(f"{phone.sync()} new from your phone.")
+
+
+def cmd_issue(args) -> None:
+    if not phone.answer_issue(args.number, os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", "")):
+        raise SystemExit(1)
+
+
+def cmd_serve(args) -> None:
+    try:
+        cmd_sync(args)
+    except phone.PhoneError as err:
+        print(f"Skipped phone sync: {err}")
+    server.serve(args.port)
+
+
 def add_source_args(parser) -> None:
     parser.add_argument("url", nargs="?", help="link to an article, PDF or X post")
     parser.add_argument("--file", help="read saved text instead (- for stdin), for paywalled pages")
@@ -66,7 +84,12 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.set_defaults(run=cmd_build)
     cmd = commands.add_parser("serve", help="open marrow in your browser and paste links there")
     cmd.add_argument("--port", type=int, default=4747)
-    cmd.set_defaults(run=lambda args: server.serve(args.port))
+    cmd.set_defaults(run=cmd_serve)
+    cmd = commands.add_parser("sync", help="bring in digests made from your phone")
+    cmd.set_defaults(run=cmd_sync)
+    cmd = commands.add_parser("issue", help="used by the GitHub workflow")
+    cmd.add_argument("number", type=int)
+    cmd.set_defaults(run=cmd_issue)
     return parser
 
 
@@ -76,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
         args.run(args)
     except BrokenPipeError:
         sys.stderr.close()
-    except (fetch.FetchError, brain.BrainError, OSError) as err:
+    except (fetch.FetchError, brain.BrainError, phone.PhoneError, OSError) as err:
         print(f"marrow: {err}", file=sys.stderr)
         return 1
     return 0

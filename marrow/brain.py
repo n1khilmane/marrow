@@ -53,9 +53,11 @@ def ask_claude(system: str, prompt: str, schema: dict) -> dict:
         "--output-format", "json",
         "--json-schema", json.dumps(schema),
     ]  # fmt: skip
+    # A blank key, as GitHub gives for an unset secret, would hide a working login.
+    env = {k: v for k, v in os.environ.items() if v or k not in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")}
     try:
         with tempfile.TemporaryDirectory() as empty:
-            done = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=900, cwd=empty)
+            done = subprocess.run(command, input=prompt, capture_output=True, text=True, timeout=900, cwd=empty, env=env)
     except FileNotFoundError as err:
         raise BrainError("Claude Code isn't installed. See https://claude.com/claude-code") from err
     except subprocess.TimeoutExpired as err:
