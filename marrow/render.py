@@ -10,14 +10,18 @@ from urllib.parse import urlsplit
 from .check import show_number
 from .fetch import WORDS_PER_MINUTE
 from .schema import VERDICTS
+from .sketch import arrow, doodle, svg
 
 WEB = Path(str(files("marrow") / "web"))
-ASSETS = ("style.css", "app.js", "icon.svg", "app.webmanifest")
+ASSETS = (
+    "style.css", "app.js", "icon.svg", "app.webmanifest",
+    "excalifont.woff2", "excalifont-ext.woff2", "excalifont-license.txt",
+)  # fmt: skip
 STRENGTH = {"shown": "Shown with evidence", "argued": "Argued, not shown", "asserted": "Just asserted"}
 RELATION = {"agrees": "Agrees with", "disagrees": "Disagrees with", "builds on": "Builds on"}
 CSP = (
     "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; "
-    "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+    "style-src 'self'; font-src 'self'; "
     "base-uri 'none'; form-action 'none'"
 )
 
@@ -46,7 +50,6 @@ def page(title: str, body: str, root: str = "", here: str = "", script: str = ""
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <link rel="icon" href="{root}icon.svg"><link rel="manifest" href="{root}app.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@600;800&display=swap">
 <link rel="stylesheet" href="{root}style.css"></head>
 <body><nav><a class="logo" href="{root}index.html">marrow</a>{nav}</nav>
 {body}
@@ -62,27 +65,48 @@ def digest_minutes(digest: dict) -> int:
 
 
 def picture(pic: dict) -> str:
-    kind, items = pic["kind"], pic["items"]
+    """Items carry .word so app.js can write them in turn, like someone at a whiteboard."""
+    kind, items, defs = pic["kind"], pic["items"], ""
+
+    def words(item: dict) -> str:
+        return f'<div class="word"><b>{e(item["label"])}</b><span>{e(item["note"])}</span></div>'
+
     if kind == "bars":
         top = max((abs(i["value"] or 0) for i in items), default=0) or 1
+        defs = """<svg width="0" height="0" aria-hidden="true"><defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="9" stroke="#1a1a1a" stroke-width="3"/></pattern>
+<filter id="wobble" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs></svg>"""
         rows = "".join(
             f'<li><b>{e(i["label"])}</b><span class="value">{show_number(i["value"] or 0)} {e(pic["unit"])}</span>'
-            f'<svg height="14" aria-hidden="true"><rect width="{abs(i["value"] or 0) / top * 100:.1f}%" height="14" rx="3"/></svg>'
+            f'<svg class="bar" aria-hidden="true"><rect y="2" width="{abs(i["value"] or 0) / top * 100:.1f}%" height="22" fill="url(#hatch)" stroke="#1a1a1a" stroke-width="2.2" filter="url(#wobble)"/></svg>'
             f"<small>{e(i['note'])}</small></li>"
             for i in items
         )
     elif kind == "versus":
-        columns = "".join(
+        rows = "".join(
             f"<li><h4>{e(name)}</h4><ul>"
-            + "".join(f"<li><b>{e(i['label'])}</b> {e(i['note'])}</li>" for i in items if i["side"] == side)
+            + "".join(f"<li>{doodle(i.get('doodle', ''))}{words(i)}</li>" for i in items if i["side"] == side)
             + "</ul></li>"
             for side, name in zip("ab", pic["sides"])
         )
-        rows = columns
+    elif kind == "timeline":
+        rows = "".join(
+            f'<li><b class="word">{e(i["label"])}</b><div>{doodle(i.get("doodle", ""))}<span class="word">{e(i["note"])}</span></div></li>'
+            for i in items
+        )
     else:
-        rows = "".join(f"<li><b>{e(i['label'])}</b><span>{e(i['note'])}</span></li>" for i in items)
-    again = '<p class="again">and back to the top</p>' if kind == "loop" else ""
-    return f'<figure><figcaption>{e(pic["title"])}</figcaption><ol class="pic {e(kind)}">{rows}</ol>{again}</figure>'
+        joined = kind in ("steps", "loop")
+        rows = "".join(
+            f'<li class="box">{doodle(i.get("doodle", ""))}{words(i)}{arrow() if joined and n < len(items) else ""}</li>'
+            for n, i in enumerate(items, 1)
+        )
+    again = ""
+    if kind == "loop":
+        back = svg(["M52 8c4 26-22 34-44 22", "M17 22c-4 3-7 5-11 7 4 3 7 7 9 11"], "0 0 60 44", "back")
+        again = f'<p class="again">{back}<span class="word">then round again</span></p>'
+    return (
+        f'<figure class="board">{defs}<figcaption>{e(pic["title"])}</figcaption><ol class="pic {e(kind)}">{rows}</ol>{again}'
+        f'<button class="replay" hidden>Draw it again</button></figure>'
+    )
 
 
 def receipt(point: dict) -> str:
@@ -136,7 +160,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
     minutes = digest_minutes(digest)
     return f"""<main class="digest" data-id="{e(digest["id"])}">
 <header><p>{e(digest["topic"])}</p><h1>{e(digest["headline"])}</h1><p class="gist">{e(digest["gist"])}</p>
-<div class="verdict {e(verdict["call"])}"><b>{VERDICTS[verdict["call"]]}</b><p>{e(verdict["why"])}</p>{sections}</div>
+<div class="box verdict {e(verdict["call"])}"><b>{VERDICTS[verdict["call"]]}</b><p>{e(verdict["why"])}</p>{sections}</div>
 <p class="time"><b>{minutes} min</b> here, <b>{source["minutes"]} min</b> for the original. {byline}</p></header>
 {"".join(f'<p class="warn">{e(n)}</p>' for n in notes)}
 <fieldset class="depth" hidden><legend>How long do you have?</legend>

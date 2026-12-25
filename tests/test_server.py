@@ -39,7 +39,7 @@ def finished(base, body):
     raise AssertionError("job never finished")
 
 
-@pytest.mark.parametrize("path", ["", "library.html", "recall.html", "sample.html", "style.css", "app.js", "icon.svg"])
+@pytest.mark.parametrize("path", ["", "library.html", "recall.html", "sample.html", "style.css", "app.js", "icon.svg", "excalifont-license.txt"])
 def test_pages_open(base, path):
     assert call(f"{base}/{path}")[0] == 200
 
@@ -72,3 +72,17 @@ def test_job_success_and_failure(base, monkeypatch):
 def test_only_live_front_page_has_the_form():
     assert 'id="add"' in landing.landing_page(0, live=True)
     assert 'id="add"' not in landing.landing_page(3)
+
+
+def test_every_asset_has_a_type_and_exists():
+    from pathlib import Path
+
+    from marrow import render
+
+    for name in render.ASSETS:
+        assert (render.WEB / name).is_file() and Path(name).suffix in server.TYPES
+
+
+def test_pages_load_nothing_from_other_sites():
+    html = landing.landing_page(1)
+    assert "googleapis" not in html and "https://" not in html.split("<body>")[0]

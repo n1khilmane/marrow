@@ -1,6 +1,9 @@
 """The shape of a digest. The model fills this in; the code checks and draws it."""
 
 
+from .sketch import DOODLES
+
+
 def _text(about: str) -> dict:
     return {"type": "string", "description": about}
 
@@ -53,6 +56,11 @@ DIGEST = _obj(
                 label=_text("One to five words"),
                 note=_text("Under 90 characters"),
                 value={"type": ["number", "null"], "description": "bars only: a number stated in the article"},
+                doodle={
+                    "type": "string",
+                    "enum": [*DOODLES, ""],
+                    "description": "Small drawing that fits this item. Vary them. Empty if none fits",
+                },
                 side={"type": "string", "enum": ["a", "b", ""], "description": "versus only: which column"},
             ),
             "Items in order",

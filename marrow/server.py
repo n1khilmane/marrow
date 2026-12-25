@@ -10,7 +10,10 @@ from . import landing, library, pipeline, render
 from .brain import BrainError
 from .fetch import FetchError
 
-TYPES = {".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json"}
+TYPES = {
+    ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json",
+    ".woff2": "font/woff2", ".txt": "text/plain",
+}  # fmt: skip
 jobs: dict[str, dict] = {}
 one_at_a_time = threading.Lock()
 
