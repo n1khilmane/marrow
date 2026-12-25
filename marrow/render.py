@@ -47,7 +47,7 @@ def page(title: str, body: str, root: str = "", here: str = "", script: str = ""
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <link rel="icon" href="{root}icon.svg"><link rel="manifest" href="{root}app.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Shantell+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="{root}style.css"></head>
 <body><nav><a class="logo" href="{root}index.html">marrow</a>{nav}</nav>
 {body}
