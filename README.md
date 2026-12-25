@@ -47,7 +47,7 @@ Click **See the line it came from** under any point to check it yourself.
 - **Recall:** questions that come back after 1, 3, 7, 21 and 60 days
 - **Connections** to things you've already read
 
-It reads articles, PDFs, X posts and threads.
+It reads articles, research papers, PDFs, X posts and threads. Share a paper's abstract page (arXiv, Hugging Face, bioRxiv, PubMed Central, a DOI) and it finds the full text when a free copy exists.
 
 <div align="center"><img src="docs/phone.png" width="760" alt="Three phone screens: the verdict, a bar chart, and highlighted points"></div>
 
@@ -109,7 +109,7 @@ flowchart LR
 - The interpretation is still AI judgement. Only quotes and digits are checked.
 - X posts are read through the public FxTwitter mirror. If it goes down, use `--file`.
 - Recall progress stays in one browser.
-- Sites that need JavaScript or a login need saved text.
+- Sites that need JavaScript or a login need saved text or a saved PDF (`--file paper.pdf`). OpenReview is one of them.
 - Digests summarise other people's work. Think about copyright before publishing a library.
 
 ## Development

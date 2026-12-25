@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .papers import arxiv_id
+
 ID = re.compile(r"[a-z0-9-]{1,80}")
 
 
@@ -17,6 +19,8 @@ def home() -> Path:
 
 def key(url: str) -> str:
     """Same article, same key: ignores tracking parameters, www and trailing slashes."""
+    if paper := arxiv_id(url):
+        url = f"https://arxiv.org/abs/{paper}"  # the abs, pdf and html pages are one paper
     parts = urlsplit(url)
     host = (parts.hostname or "").removeprefix("www.").replace("twitter.com", "x.com")
     noise = r"utm_|fbclid=|gclid=" + (r"|s=|t=" if host == "x.com" else "")

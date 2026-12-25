@@ -12,7 +12,10 @@ from .schema import VERDICTS
 def saved_text(args) -> str | None:
     if not args.file:
         return None
-    return sys.stdin.read() if args.file == "-" else Path(args.file).expanduser().read_text()
+    if args.file == "-":
+        return sys.stdin.read()
+    body = Path(args.file).expanduser().read_bytes()
+    return fetch.read_pdf(body, "").text if body[:5] == b"%PDF-" else body.decode("utf-8", "replace")
 
 
 def cmd_read(args) -> None:
@@ -69,7 +72,7 @@ def cmd_serve(args) -> None:
 
 def add_source_args(parser) -> None:
     parser.add_argument("url", nargs="?", help="link to an article, PDF or X post")
-    parser.add_argument("--file", help="read saved text instead (- for stdin), for paywalled pages")
+    parser.add_argument("--file", help="read a saved PDF or text file instead (- for stdin), for paywalled pages")
     parser.add_argument("--title", default="", help="title to use with --file")
 
 

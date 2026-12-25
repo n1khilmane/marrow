@@ -25,6 +25,12 @@ WALL = re.compile(
     r"this (?:post|article) is for (?:paid|paying) subscribers|enable javascript",
     re.I,
 )
+# "Are you human" pages arrive as normal pages and must not be digested.
+BLOCKED = re.compile(
+    r"verifying your browser|checking your browser|just a moment\.\.\.|verify (?:that )?you are (?:a )?human|"
+    r"are you a robot|complete the (?:captcha|security check|check below|verification)",
+    re.I,
+)
 
 
 class FetchError(Exception):
@@ -129,9 +135,17 @@ def from_text(text: str, url: str = "", title: str = "") -> Source:
 
 
 def finish(source: Source) -> Source:
+    from . import papers
+
     source.text = re.sub(r"\n{3,}", "\n\n", source.text).strip()
     if source.words < 8:
         raise FetchError("Found almost no text there. It may need a login. Save the text and use --file.")
+    if source.kind in ("pdf", "text") and papers.looks_like_paper(source.text):
+        source.kind = "paper"
+    if source.kind == "paper":
+        source.text = papers.drop_references(source.text).strip()
+        if source.words < papers.ABSTRACT_ONLY:
+            source.warnings.append("Only the abstract or a short part of this paper was found. For all of it, save the PDF and use --file.")
     if len(source.text) > MAX_CHARS:
         kept = MAX_CHARS * 100 // len(source.text)
         source.text = source.text[:MAX_CHARS]
@@ -142,12 +156,42 @@ def finish(source: Source) -> Source:
 
 
 def _read_web(url: str) -> Source:
+    from . import papers
+
+    if paper := papers.arxiv_id(url):
+        return papers.read_arxiv(paper)
+    if match := papers.PMC_PAGE.search(url):
+        return papers.read_pmc(match.group(1).upper())
+    try:
+        source, tags = read_page(url)
+    except FetchError:
+        # The publisher refused. A free copy may be somewhere else.
+        copy = papers.open_copy(doi) if (doi := papers.doi_in(url)) else None
+        if not copy:
+            raise
+        copy.url = url
+        return copy
+    if "title" not in tags or source.kind == "pdf":
+        return source
+    if source.words < papers.ABSTRACT_ONLY:
+        return papers.fuller(source, tags)
+    return papers.describe(source, tags)
+
+
+def read_page(url: str) -> tuple[Source, dict[str, list[str]]]:
+    """One page or PDF as it is, plus its citation tags."""
+    from . import papers
+
     body, content_type, final = download(url)
     if "pdf" in content_type or body[:5] == b"%PDF-":
-        return _read_pdf(body, final)
+        return read_pdf(body, final), {}
+    text = body.decode("utf-8", "replace")
     if "text/plain" in content_type:
-        return Source(url=final, text=body.decode("utf-8", "replace"), site=urlsplit(final).hostname or "")
-    return parse_html(body, final)
+        return Source(url=final, text=text, site=urlsplit(final).hostname or ""), {}
+    source = parse_html(body, final)
+    if source.words < 200 and BLOCKED.search(f"{source.title}\n{source.text}"):
+        raise FetchError("The site wants to check that you're human. Save the PDF or text and use --file.")
+    return source, papers.citation(text)
 
 
 def parse_html(body: bytes | str, url: str) -> Source:
@@ -170,10 +214,13 @@ def parse_html(body: bytes | str, url: str) -> Source:
     )
 
 
-def _read_pdf(body: bytes, url: str) -> Source:
+def read_pdf(body: bytes, url: str) -> Source:
+    import logging
+
     from pypdf import PdfReader
     from pypdf.errors import DependencyError, PyPdfError
 
+    logging.getLogger("pypdf").setLevel(logging.ERROR)  # its font warnings mean nothing to the reader
     try:
         reader = PdfReader(io.BytesIO(body))
         pages = [page.extract_text() or "" for page in reader.pages]
