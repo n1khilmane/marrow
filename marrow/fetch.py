@@ -139,7 +139,11 @@ def _read_web(url: str) -> Source:
 
 
 def parse_html(body: bytes | str, url: str) -> Source:
-    import trafilatura
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # urllib3 complains about an unused SOCKS extra
+        import trafilatura
 
     text = trafilatura.extract(body, url=url, include_tables=True, include_comments=False) or ""
     meta = trafilatura.extract_metadata(body, default_url=url)

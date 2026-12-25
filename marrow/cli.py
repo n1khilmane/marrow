@@ -4,7 +4,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import fetch
+from . import brain, fetch, library
+from .schema import VERDICTS
 
 
 def get_source(args) -> fetch.Source:
@@ -24,6 +25,32 @@ def cmd_read(args) -> None:
     print(source.text)
 
 
+def make_digest(args, say=lambda text: None) -> dict:
+    """Read, write, check and save. Returns the saved digest."""
+    if args.url and not args.file and not args.again and (known := library.find(args.url)):
+        say("Already in your library. Use --again to redo it.")
+        return known
+    say("Reading the link...")
+    source = get_source(args)
+    for warning in source.warnings:
+        say(f"! {warning}")
+    say(f"{source.words:,} words, about {source.minutes} min to read. Writing the digest...")
+    written = brain.write_digest(source, library.load_all()[:40])
+    digest = library.assemble(written, source.meta() | {"asked": args.url or ""})
+    library.save(digest)
+    return digest
+
+
+def cmd_digest(args) -> None:
+    digest = make_digest(args, say=lambda text: print(text, file=sys.stderr))
+    checked = sum(p["checked"] for p in digest["points"])
+    print(f"\n{digest['headline']}\n{VERDICTS[digest['verdict']['call']]}: {digest['verdict']['why']}\n")
+    print(f"{digest['gist']}\n")
+    for point in digest["points"]:
+        print(f"- {point['point']}{'' if point['checked'] else ' [quote not verified]'}")
+    print(f"\n{checked} of {len(digest['points'])} quotes found word for word in the article.")
+
+
 def add_source_args(parser) -> None:
     parser.add_argument("url", nargs="?", help="link to an article, PDF or X post")
     parser.add_argument("--file", help="read saved text instead (- for stdin), for paywalled pages")
@@ -36,6 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
     cmd = commands.add_parser("read", help="show the clean text of a link")
     add_source_args(cmd)
     cmd.set_defaults(run=cmd_read)
+    cmd = commands.add_parser("digest", help="write a digest of a link and save it")
+    add_source_args(cmd)
+    cmd.add_argument("--again", action="store_true", help="redo a link that is already saved")
+    cmd.set_defaults(run=cmd_digest)
     return parser
 
 
@@ -43,7 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         args.run(args)
-    except (fetch.FetchError, OSError) as err:
+    except BrokenPipeError:
+        sys.stderr.close()
+    except (fetch.FetchError, brain.BrainError, OSError) as err:
         print(f"marrow: {err}", file=sys.stderr)
         return 1
     return 0
