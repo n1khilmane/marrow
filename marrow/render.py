@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 from .check import show_number
 from .fetch import WORDS_PER_MINUTE
-from .schema import VERDICTS
+from .schema import PANELS, VERDICTS
 from .sketch import arrow, doodle, svg
 
 WEB = Path(str(files("marrow") / "web"))
@@ -76,6 +76,8 @@ def digest_minutes(digest: dict) -> int:
     parts = [digest["gist"], digest["claim"], digest["stake"], *digest["doubts"], *digest["use"]]
     parts += [f"{p['point']} {p['detail']}" for p in digest["points"]]
     parts += [f"{i['label']} {i['note']}" for i in digest["picture"]["items"]]
+    if paper := digest.get("paper"):
+        parts += [panel["text"] for panel in paper["story"].values()] + [paper["like"], paper["unlike"]]
     return max(1, round(len(" ".join(parts).split()) / WORDS_PER_MINUTE))
 
 
@@ -125,6 +127,27 @@ def picture(pic: dict) -> str:
         f'<figure class="board">{defs}<figcaption>{e(pic["title"])}</figcaption><ol class="pic {e(kind)}">{rows}</ol>{again}'
         f'<button class="replay" hidden>Draw it again</button></figure>'
     )
+
+
+def guess_game(guess: dict) -> str:
+    """Guessing first makes the answer stick. Without scripts it is a plain question with an answer to open."""
+    options = "".join(
+        f'<button{" data-right" if n == guess["answer"] else ""}>{e(text)}</button>' for n, text in enumerate(guess["options"])
+    )
+    return f"""<section class="guess"><h2>Guess before you read</h2><p class="lead">{e(guess["question"])}</p>
+<div class="options" hidden>{options}</div><p class="verdictline" role="status"></p>
+<details><summary>Show me the answer</summary><p><b>{e(guess["options"][guess["answer"]])}.</b> {e(guess["why"])}</p></details></section>"""
+
+
+def strip(paper: dict) -> str:
+    """The paper as a five-panel comic."""
+    panels = "".join(
+        f'<li class="box {key}{" key" if key == "idea" else ""}">{doodle(paper["story"][key]["doodle"])}'
+        f'<div class="word"><h3>{title}</h3><p>{e(paper["story"][key]["text"])}</p></div></li>'
+        for key, title, _ in PANELS
+    )
+    return f"""<section data-depth="2"><div class="board"><h2>The paper in five panels</h2><ol class="strip">{panels}</ol></div>
+<div class="like"><h3>Think of it this way</h3><p class="lead">{e(paper["like"])}</p><p><b>Where that breaks down:</b> {e(paper["unlike"])}</p></div></section>"""
 
 
 def receipt(point: dict) -> str:
@@ -177,6 +200,10 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public:
     back = "Recall" if public else f'<a href="{root}recall.html">Recall</a>'
     original = f'<a class="button" href="{url}" rel="noreferrer">Open the original</a>' if url else ""
     minutes = digest_minutes(digest)
+    paper = digest.get("paper")
+    game, story = (guess_game(paper["guess"]), strip(paper)) if paper else ("", "")
+    claim = f"""<section data-depth="{3 if paper else 2}" class="claim"><h2>What the author{"s want" if paper else " wants"} you to believe</h2><p class="lead">{e(digest["claim"])}</p><p><b>Who's talking:</b> {e(digest["stake"])}</p>{shared}</section>"""
+    drawing = f'<section data-depth="2" class="picture">{picture(digest["picture"])}</section>'
     return f"""<main class="digest" data-id="{e(digest["id"])}">
 <header><p>{e(digest["topic"])}</p><h1>{e(digest["headline"])}</h1><p class="gist">{marked(digest["gist"], digest.get("gist_mark"))}</p>
 <div class="box verdict {e(verdict["call"])}"><b>{VERDICTS[verdict["call"]]}</b><p>{e(verdict["why"])}</p>{sections}</div>
@@ -184,8 +211,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public:
 {"".join(f'<p class="warn">{e(n)}</p>' for n in notes)}
 <fieldset class="depth" hidden><legend>How long do you have?</legend>
 <label><input type="radio" name="depth" value="1">10 seconds</label><label><input type="radio" name="depth" value="2">1 minute</label><label><input type="radio" name="depth" value="3" checked>All of it</label></fieldset>
-<section data-depth="2" class="claim"><h2>What the author wants you to believe</h2><p class="lead">{e(digest["claim"])}</p><p><b>Who's talking:</b> {e(digest["stake"])}</p>{shared}</section>
-<section data-depth="2" class="picture">{picture(digest["picture"])}</section>
+{game}{story}{drawing + claim if paper else claim + drawing}
 <section data-depth="3"><h2>The points that matter</h2><ol class="points">{points}</ol></section>
 <section data-depth="3" class="pair"><div class="careful"><h2>Where to be careful</h2>{bullets(digest["doubts"])}</div>{use}</section>
 {jargon}{related}
@@ -201,14 +227,16 @@ def library_page(digests: list[dict]) -> str:
     rows = "".join(
         f'<li data-topic="{e(d["topic"])}"><a href="d/{e(d["id"])}.html"><span class="chip {e(d["verdict"]["call"])}">{VERDICTS[d["verdict"]["call"]]}</span>'
         f"<h2>{e(d['headline'])}</h2><p>{e(d['gist'])}</p>"
-        f"<small>{e(d['topic'])} · {e(d['source']['site'])} · {d['source']['minutes']} min original</small></a></li>"
+        f"<small>{"Paper · " if d["source"].get("kind") == "paper" else ""}{e(d['topic'])} · {e(d['source']['site'])} · {d['source']['minutes']} min original</small></a></li>"
         for d in digests
     )
     topics = "".join(f"<option>{e(t)}</option>" for t in sorted({d["topic"] for d in digests}))
     tools = f"""<div class="tools"><label>Search<input id="find" type="search" placeholder="A word or a name"></label>
 <label>Topic<select id="topic"><option value="">All topics</option>{topics}</select></label></div>"""
     empty = '<p class="empty">Nothing here yet. Run <code>marrow digest &lt;link&gt;</code> to add your first article.</p>'
-    count = f"{len(digests)} article{'' if len(digests) == 1 else 's'}"
+    papers = sum(d["source"].get("kind") == "paper" for d in digests)
+    counts = ((papers, "paper"), (len(digests) - papers, "article"))
+    count = " and ".join(f"{n} {name}{'' if n == 1 else 's'}" for n, name in counts if n) or "0 articles"
     body = f"""<main class="list"><header><h1>Your library</h1><p>{count}, newest first.</p></header>
 {tools if digests else ""}{f'<ul class="cards">{rows}</ul><p id="none" class="empty" hidden>No match. Try another word.</p>' if digests else empty}</main>"""
     return page("Library · marrow", body, here="library")

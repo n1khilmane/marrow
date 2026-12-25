@@ -93,6 +93,22 @@
     depth.hidden = false;
   }
 
+  // Papers: guess the surprising result before reading it
+  for (const game of document.querySelectorAll(".guess")) {
+    const buttons = [...game.querySelectorAll(".options button")], answer = game.querySelector("details");
+    game.querySelector(".options").hidden = false;
+    answer.hidden = true;
+    for (const button of buttons) button.addEventListener("click", () => {
+      const right = "right" in button.dataset;
+      for (const other of buttons) { other.disabled = true; other.classList.toggle("right", "right" in other.dataset); }
+      button.classList.add("picked");
+      game.querySelector(".verdictline").textContent = right ? "Good guess!" : "Not quite. That's why it's worth reading.";
+      answer.hidden = false;
+      game.classList.add("played");
+      answer.open = true;
+    });
+  }
+
   // Library: search and topic filter
   if ($("find")) {
     const rows = [...document.querySelectorAll(".cards li")];

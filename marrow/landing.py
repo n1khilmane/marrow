@@ -27,7 +27,7 @@ def landing_page(count: int, live: bool = False, public: bool = False) -> str:
     source, points = d["source"], d["points"]
     checked = [p for p in points if p["checked"]]
     if live:
-        start = """<form id="add"><label for="url">Paste a link to an article, PDF or X post</label>
+        start = """<form id="add"><label for="url">Paste a link to an article, paper, PDF or X post</label>
 <div class="row"><input id="url" type="url" required placeholder="https://"><button>Digest it</button></div><p id="status" role="status"></p></form>"""
     else:
         start = '<p><a class="button" href="sample.html">See a real digest</a></p>'
@@ -36,13 +36,14 @@ def landing_page(count: int, live: bool = False, public: bool = False) -> str:
     if public:
         more = f'<p>Runs on your own computer with your Claude account. <a href="{REPO}">Get it on GitHub</a></p>'
     body = f"""<main class="home"><header><div><h1>Send a link. Keep what matters.</h1>
-<p class="gist">Marrow reads the long article for you. It tells you if the original is worth your time, what the author wants you to believe, and how well they back it up.</p>{start}{more}</div>
+<p class="gist">Marrow reads the long article or research paper for you. It tells you if the original is worth your time, what the author wants you to believe, and how well they back it up.</p>{start}{more}</div>
 {scene(source["minutes"], digest_minutes(d), min(len(points), 4))}</header>
 <section><h2>Every digest answers the same questions</h2><dl class="asks">
 <div><dt>Should I read the original?</dt><dd>Skip it, the digest is enough, or go read it. If it's worth reading, it names the sections.</dd></div>
 <div><dt>What does the author want from me?</dt><dd>The belief they're selling, and what they gain if you buy it.</dd></div>
 <div><dt>Is it shown or just said?</dt><dd>Each point is marked as shown with evidence, argued, or just asserted.</dd></div>
 <div><dt>How does it work?</dt><dd>One picture of the main idea, and jargon in everyday words.</dd></div>
+<div><dt>What about research papers?</dt><dd>Told as a five-panel strip: the puzzle, the idea, the test, what happened, and the catch. You guess a result first.</dd></div>
 <div><dt>Will I remember it?</dt><dd>Two or three questions come back after a day, then further apart.</dd></div>
 <div><dt>Have I seen this before?</dt><dd>New digests are linked to earlier ones they agree with, dispute or build on.</dd></div></dl></section>
 <section class="proof"><h2>You can check every point</h2><p>AI summaries can make up quotes. Marrow searches the article for each one, word for word, using ordinary code. A quote that isn't there gets a warning.</p>

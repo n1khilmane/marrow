@@ -18,7 +18,7 @@ from .brain import BrainError
 from .check import show_number
 from .fetch import FetchError, count_words
 from .render import RELATION, STRENGTH, digest_minutes, link
-from .schema import VERDICTS
+from .schema import PANELS, VERDICTS
 
 DATA = re.compile(r"<!-- marrow:([A-Za-z0-9+/=]+) -->")
 MAX_DATA = 1_000_000
@@ -76,6 +76,15 @@ def comment(digest: dict) -> str:
     lines += [f"> ⚠️ {md(w)}" for w in source["warnings"]]
     if digest["unknown_numbers"]:
         lines.append("> ⚠️ Not found in the article: " + ", ".join(digest["unknown_numbers"]))
+    if paper := digest.get("paper"):
+        guess = paper["guess"]
+        options = "\n".join(f"- {md(o)}" for o in guess["options"])
+        lines.append(
+            f"### Guess before you read\n{md(guess['question'])}\n\n{options}\n\n<details><summary>Show me the answer</summary>\n\n"
+            f"**{md(guess['options'][guess['answer']])}.** {md(guess['why'])}\n\n</details>"
+        )
+        lines.append("### The paper in five panels\n" + "\n".join(f"1. **{t}.** {md(paper['story'][k]['text'])}" for k, t, _ in PANELS))
+        lines.append(f"### Think of it this way\n{md(paper['like'])}\n\n**Where that breaks down:** {md(paper['unlike'])}")
     lines += [f"### What the author wants you to believe\n{md(digest['claim'])}", f"**Who's talking:** {md(digest['stake'])}"]
 
     items = []

@@ -1,5 +1,6 @@
 """Check a digest against the article with plain code, not another model."""
 
+import random
 import re
 import unicodedata
 
@@ -77,6 +78,12 @@ def _claims(digest: dict) -> list[tuple[str, str]]:
     claims += [("doubts", text) for text in digest["doubts"]] + [("use", text) for text in digest["use"]]
     claims += [("jargon", j["plain"]) for j in digest["jargon"]]
     claims += [("recall", f"{r['question']} {r['answer']}") for r in digest["recall"]]
+    if paper := digest.get("paper"):
+        guess = paper["guess"]
+        claims += [(f"story {key}", panel["text"]) for key, panel in paper["story"].items()]
+        claims += [("like", f"{paper['like']} {paper['unlike']}")]
+        # Wrong options are meant to be wrong, so only the right one is checked
+        claims.append(("guess", f"{guess['question']} {guess['options'][guess['answer']]} {guess['why']}"))
     return claims
 
 
@@ -100,6 +107,8 @@ def find_problems(digest: dict, text: str) -> list[str]:
         len(picture["sides"]) != 2 or {i["side"] for i in picture["items"]} != {"a", "b"}
     ):
         problems.append("picture: versus needs two side names and items on both sides a and b")
+    if (paper := digest.get("paper")) and len(set(paper["guess"]["options"])) != 3:
+        problems.append("guess: the three options must be different")
     return problems
 
 
@@ -107,6 +116,13 @@ def valid_mark(mark: str, text: str) -> str:
     """Highlight only words that are really there, and never the whole sentence."""
     mark = mark.strip()
     return mark if mark and mark in text and len(mark) < 0.8 * len(text) else ""
+
+
+def shuffle(guess: dict) -> None:
+    """Claude tends to put the right answer last, which gives the game away."""
+    right = guess["options"][guess["answer"]]
+    random.Random(guess["question"]).shuffle(guess["options"])
+    guess["answer"] = guess["options"].index(right)
 
 
 def stamp(digest: dict, text: str) -> dict:
@@ -122,5 +138,7 @@ def stamp(digest: dict, text: str) -> dict:
     keys = [item for item in picture["items"] if item.get("key")]
     for item in keys[2:]:  # colour everything and nothing stands out
         item["key"] = False
+    if paper := digest.get("paper"):
+        shuffle(paper["guess"])
     digest["unknown_numbers"] = sorted({n for _, n in unknown_numbers(digest, text)})
     return digest
