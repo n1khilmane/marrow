@@ -18,7 +18,7 @@ How to write:
 - Report what the author says as the author's view. Do not present claims as settled fact.
 - Use only what is in the article. No outside facts, no guesses. Say when something is unclear.
 - Keep the author's own caveats next to the claims they limit.
-- Quotes must be copied exactly, in the article's language. Everything else is in English.
+- Quotes must be one unbroken passage copied exactly, with no '...' or [brackets], in the article's language. Everything else is in English.
 - Every number must appear in the article. Do not calculate new ones.
 - No hype, no filler, no "this article discusses".
 

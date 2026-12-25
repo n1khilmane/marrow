@@ -7,6 +7,7 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .check import show_number
 from .fetch import WORDS_PER_MINUTE
 from .schema import VERDICTS
 
@@ -65,7 +66,7 @@ def picture(pic: dict) -> str:
     if kind == "bars":
         top = max((abs(i["value"] or 0) for i in items), default=0) or 1
         rows = "".join(
-            f'<li><b>{e(i["label"])}</b><span class="value">{i["value"] or 0:g} {e(pic["unit"])}</span>'
+            f'<li><b>{e(i["label"])}</b><span class="value">{show_number(i["value"] or 0)} {e(pic["unit"])}</span>'
             f'<svg height="14" aria-hidden="true"><rect width="{abs(i["value"] or 0) / top * 100:.1f}%" height="14" rx="3"/></svg>'
             f"<small>{e(i['note'])}</small></li>"
             for i in items

@@ -11,7 +11,7 @@ Marrow reads a long article, PDF, X post or thread and gives you a digest you ca
 - **Recall:** questions that come back after 1, 3, 7, 21 and 60 days
 - **Connections** to things you've already read
 
-Code checks every quote and number against the article. Anything it can't find is marked.
+Code checks each point's quote, and the digits in the digest, against the article. Anything it can't find is marked.
 
 ## Laptop
 

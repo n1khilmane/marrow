@@ -9,12 +9,14 @@ import json
 import os
 import re
 import subprocess
+import traceback
 import zlib
 from pathlib import Path
 
 from . import library, pipeline
 from .brain import BrainError
-from .fetch import FetchError
+from .check import show_number
+from .fetch import FetchError, count_words
 from .render import RELATION, STRENGTH, digest_minutes, link
 from .schema import VERDICTS
 
@@ -33,6 +35,7 @@ def md(value) -> str:
     text = " ".join(str(value or "").split())
     text = re.sub(r"([\\`*_\[\]#|~!])", r"\\\1", text)
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = text.replace("://", ":\u200b//").replace("www.", "www\u200b.")
     return text.replace("@", "@\u200b")
 
 
@@ -68,7 +71,7 @@ def comment(digest: dict) -> str:
 
     items = []
     for item in pic["items"]:
-        value = f" {item['value']:g} {md(pic['unit'])}" if pic["kind"] == "bars" and item["value"] is not None else ""
+        value = f" {show_number(item['value'])} {md(pic['unit'])}" if pic["kind"] == "bars" and item["value"] is not None else ""
         side = ""
         if pic["kind"] == "versus" and item["side"] in ("a", "b"):
             side = md(pic["sides"]["ab".index(item["side"])]) + ": "
@@ -115,13 +118,14 @@ def sync() -> int:
     # Only the workflow's own comments count, so nobody else can plant a digest.
     only_bot = '.[] | select(.user.login == "github-actions[bot]") | .body | @json'
     out = gh("api", "--paginate", f"repos/{repo}/issues/comments?per_page=100", "--jq", only_bot)
-    have = {d["id"]: d["made"] for d in library.load_all()}
     new = 0
     for line in out.splitlines():
         digest = unpack(json.loads(line))
-        if digest and library.ID.fullmatch(str(digest["id"])) and digest["made"] > have.get(digest["id"], ""):
+        if not digest or not library.ID.fullmatch(str(digest["id"])):
+            continue
+        known = library.same_article(digest)
+        if known is None or digest["made"] > known["made"]:
             library.save(digest)
-            have[digest["id"]] = digest["made"]
             new += 1
     return new
 
@@ -129,8 +133,10 @@ def sync() -> int:
 def answer_issue(number: int, title: str, body: str) -> bool:
     """Digest the link in an issue and post the result there."""
     found = re.search(r"https?://\S+", f"{title}\n{body}")
-    url = found.group(0).rstrip(").,>") if found else ""
-    pasted = body if len(body.split()) > 150 else None
+    url = found.group(0).rstrip(".,>") if found else ""
+    while url.endswith(")") and url.count(")") > url.count("("):
+        url = url[:-1]
+    pasted = body if count_words(body) > 150 else None
     try:
         sync()
         if not url and pasted is None:
@@ -138,6 +144,9 @@ def answer_issue(number: int, title: str, body: str) -> bool:
         reply, ok = comment(pipeline.run(url, text=pasted, again=True)), True
     except (FetchError, BrainError) as err:
         reply, ok = f"Couldn't digest this one. {md(err)}\n\nPaywalled? Open a new issue and paste the full text in the body.", False
+    except Exception as err:  # someone is waiting on their phone, so always answer
+        traceback.print_exc()
+        reply, ok = f"Something broke ({type(err).__name__}). Details are in this repo's Actions log.", False
     gh("issue", "comment", str(number), "--repo", os.environ["GITHUB_REPOSITORY"], "--body-file", "-", stdin=reply)
     if ok:
         gh("issue", "close", str(number), "--repo", os.environ["GITHUB_REPOSITORY"])
