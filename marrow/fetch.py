@@ -1,0 +1,243 @@
+"""Turn a link into clean text, and say so when part of it is missing."""
+
+import io
+import ipaddress
+import json
+import re
+import socket
+import urllib.error
+import urllib.request
+from dataclasses import asdict, dataclass, field
+from urllib.parse import urlsplit, urlunsplit
+
+MAX_BYTES = 25_000_000
+MAX_CHARS = 600_000
+WORDS_PER_MINUTE = 230
+X_HOSTS = {"x.com", "twitter.com", "mobile.twitter.com", "mobile.x.com"}
+X_STATUS = re.compile(r"/(?:[^/]+|i/web)/(?:status|article)/(\d+)")
+# Public mirror that returns a post as JSON without an X API key.
+X_API = "https://api.fxtwitter.com/2/thread/"
+WALL = re.compile(
+    r"subscribe to (?:continue|keep) reading|sign in to continue|create a free account to|"
+    r"this (?:post|article) is for (?:paid|paying) subscribers|enable javascript",
+    re.I,
+)
+
+
+class FetchError(Exception):
+    """The link could not be read. The message is safe to show the user."""
+
+
+@dataclass
+class Source:
+    url: str
+    title: str = ""
+    author: str = ""
+    site: str = ""
+    date: str = ""
+    text: str = ""
+    kind: str = "article"
+    shared_by: str = ""
+    shared_note: str = ""
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def words(self) -> int:
+        return len(self.text.split())
+
+    @property
+    def minutes(self) -> int:
+        return max(1, round(self.words / WORDS_PER_MINUTE))
+
+    def meta(self) -> dict:
+        data = asdict(self)
+        data.pop("text")
+        return data | {"words": self.words, "minutes": self.minutes}
+
+
+def check_url(url: str) -> str:
+    """Allow only public http(s) addresses, so a link can't reach the local network."""
+    parts = urlsplit(url.strip())
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise FetchError("That isn't a web link. It should start with https://")
+    try:
+        found = socket.getaddrinfo(parts.hostname, parts.port or 443, type=socket.SOCK_STREAM)
+    except (OSError, ValueError) as err:
+        raise FetchError(f"Can't find the site {parts.hostname}.") from err
+    if any(not ipaddress.ip_address(item[4][0].split("%")[0]).is_global for item in found):
+        raise FetchError("That link points to a private network address.")
+    return urlunsplit(parts)
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def download(url: str) -> tuple[bytes, str, str]:
+    """Return (body, content type, final URL)."""
+    request = urllib.request.Request(
+        check_url(url),
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; marrow/0.1)",
+            "Accept": "text/html,application/pdf,application/json,text/plain;q=0.9,*/*;q=0.5",
+        },
+    )
+    opener = urllib.request.build_opener(_SafeRedirect)
+    try:
+        with opener.open(request, timeout=40) as reply:
+            body = reply.read(MAX_BYTES + 1)
+            if len(body) > MAX_BYTES:
+                raise FetchError("That file is over 25 MB.")
+            return body, reply.headers.get("Content-Type", ""), reply.geturl()
+    except urllib.error.HTTPError as err:
+        hint = " The site blocks automated readers. Save the text and use --file." if err.code in (401, 402, 403, 429) else ""
+        raise FetchError(f"The site answered with error {err.code}.{hint}") from err
+    except (urllib.error.URLError, TimeoutError, OSError) as err:
+        raise FetchError(f"Couldn't reach the site: {getattr(err, 'reason', err)}") from err
+
+
+def read(url: str) -> Source:
+    url = url.strip()
+    parts = urlsplit(url)
+    match = X_STATUS.match(parts.path)
+    if (parts.hostname or "").removeprefix("www.") in X_HOSTS:
+        if not match:
+            raise FetchError("Share the link to one X post, not a profile or search page.")
+        source = _read_x(url, match.group(1))
+    else:
+        source = _read_web(url)
+    return finish(source)
+
+
+def from_text(text: str, url: str = "", title: str = "") -> Source:
+    """For paywalled pages: text the reader saved or pasted themselves."""
+    return finish(Source(url=url, title=title, text=text, kind="text"))
+
+
+def finish(source: Source) -> Source:
+    source.text = re.sub(r"\n{3,}", "\n\n", source.text).strip()
+    if source.words < 8:
+        raise FetchError("Found almost no text there. It may need a login. Save the text and use --file.")
+    if len(source.text) > MAX_CHARS:
+        kept = MAX_CHARS * 100 // len(source.text)
+        source.text = source.text[:MAX_CHARS]
+        source.warnings.append(f"Very long: only the first {kept}% was read.")
+    if source.kind == "article" and source.words < 600 and WALL.search(source.text):
+        source.warnings.append("This looks like a preview. The rest may be behind a login or paywall.")
+    return source
+
+
+def _read_web(url: str) -> Source:
+    body, content_type, final = download(url)
+    if "pdf" in content_type or body[:5] == b"%PDF-":
+        return _read_pdf(body, final)
+    if "text/plain" in content_type:
+        return Source(url=final, text=body.decode("utf-8", "replace"), site=urlsplit(final).hostname or "")
+    return parse_html(body, final)
+
+
+def parse_html(body: bytes | str, url: str) -> Source:
+    import trafilatura
+
+    text = trafilatura.extract(body, url=url, include_tables=True, include_comments=False) or ""
+    meta = trafilatura.extract_metadata(body, default_url=url)
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    return Source(
+        url=url,
+        title=(meta.title if meta else "") or "",
+        author=(meta.author if meta else "") or "",
+        site=(meta.sitename if meta else "") or host,
+        date=(meta.date if meta else "") or "",
+        text=text,
+    )
+
+
+def _read_pdf(body: bytes, url: str) -> Source:
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        reader = PdfReader(io.BytesIO(body))
+        pages = [page.extract_text() or "" for page in reader.pages]
+        info = reader.metadata
+    except (PyPdfError, ValueError, KeyError) as err:
+        raise FetchError("Couldn't open that PDF.") from err
+    source = Source(url=url, text="\n\n".join(pages), kind="pdf", site=urlsplit(url).hostname or "")
+    source.title = str(info.title or "") if info else ""
+    source.author = str(info.author or "") if info else ""
+    empty = sum(len(page.strip()) < 40 for page in pages)
+    if empty:
+        source.warnings.append(f"{empty} of {len(pages)} PDF pages had no readable text.")
+    return source
+
+
+def _read_x(url: str, post_id: str) -> Source:
+    body, _, _ = download(X_API + post_id)
+    try:
+        data = json.loads(body)
+    except ValueError as err:
+        raise FetchError("Couldn't read that X post.") from err
+    source, link = parse_x(data, url)
+    if link:
+        # A post that only points at an article: read the article, keep who shared it.
+        try:
+            article = _read_web(link)
+            if article.words > 150:
+                article.shared_by, article.shared_note = source.author, source.text
+                return article
+        except FetchError as err:
+            source.warnings.append(f"The post links to {link}, which couldn't be read. {err}")
+        else:
+            source.warnings.append(f"The post links to {link}, but almost no text was found there.")
+    return source
+
+
+def parse_x(data: dict, url: str) -> tuple[Source, str]:
+    """Return the post, thread or X article, plus an outside link worth following."""
+    status = data.get("status") or data.get("tweet")
+    if not isinstance(status, dict):
+        raise FetchError("That X post is private, deleted or unavailable.")
+    who = status.get("author") or {}
+    author = f"{who.get('name', '')} (@{who.get('screen_name', '')})"
+    source = Source(url=url, author=author, site="X", kind="post", date=_x_date(status))
+
+    article = status.get("article")
+    if article:
+        blocks = (article.get("content") or {}).get("blocks") or []
+        source.title = article.get("title") or ""
+        source.text = "\n\n".join(b.get("text", "") for b in blocks) or article.get("preview_text", "")
+        source.kind = "article"
+        if not blocks:
+            source.warnings.append("Only the preview of this X article was available.")
+        return source, ""
+
+    posts = [p for p in data.get("thread") or [status] if isinstance(p, dict)] or [status]
+    own = [p for p in posts if (p.get("author") or {}).get("id") == who.get("id")]
+    texts = [p.get("text", "") for p in own]
+    quoted = status.get("quote") or {}
+    if quoted.get("text"):
+        name = (quoted.get("author") or {}).get("screen_name", "")
+        texts.append(f"[Quoted post by @{name}] {quoted['text']}")
+    source.text = "\n\n".join(texts)
+    source.title = texts[0][:80] if texts else ""
+    if len(own) > 1:
+        source.kind = "thread"
+    return source, _outside_link(own) if source.words < 300 else ""
+
+
+def _x_date(status: dict) -> str:
+    from datetime import datetime, timezone
+
+    stamp = status.get("created_timestamp")
+    return datetime.fromtimestamp(stamp, timezone.utc).date().isoformat() if stamp else ""
+
+
+def _outside_link(posts: list[dict]) -> str:
+    for post in posts:
+        for link in re.findall(r"https?://[^\s<>\"')\]]+", post.get("text", "")):
+            host = (urlsplit(link).hostname or "").removeprefix("www.")
+            if host not in X_HOSTS | {"t.co", "pic.x.com", "pic.twitter.com", "youtube.com", "youtu.be"}:
+                return link.rstrip(".,;:!?")
+    return ""

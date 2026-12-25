@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marrow"
+version = "0.1.0"
+description = "Send a link, keep what matters."
+requires-python = ">=3.11"
+dependencies = ["trafilatura>=2.0", "pypdf>=5.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+marrow = "marrow.cli:main"
+
+[tool.setuptools]
+packages = ["marrow"]
+
+[tool.setuptools.package-data]
+marrow = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
