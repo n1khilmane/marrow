@@ -2,15 +2,17 @@
 
 # marrow
 
-**Send a link. Keep what matters.**
+**Research papers and articles, explained like a friend at a whiteboard.**
 
-<a href="https://nikhilmane.com/marrow/"><img src="docs/hero.gif" width="800" alt="A stick person turns a 27 minute page of scribbles into a 2 minute note"></a>
+Send a link. Keep what matters.
+
+<a href="https://nikhilmane.com/marrow/"><img src="docs/hero.gif" width="800" alt="A stick person turns a 20 minute page of scribbles into a 3 minute note"></a>
 
 [See a real digest](https://nikhilmane.com/marrow/sample.html) · [Set it up](#laptop) · [How it works](#how-it-fits-together)
 
 </div>
 
-You save long articles and research papers. You don't read them. Marrow reads them, then explains each one like a friend at a whiteboard, and tells you honestly whether the original is worth your time.
+You save research papers and long articles. You don't read them. Marrow does, then gives you the point in minutes: a comic strip, one clear picture, plain words, and every quote checked. It also tells you honestly whether the original is worth your time.
 
 ## Watch one get explained
 
@@ -43,7 +45,7 @@ No formulas and no background needed. Works for any field, not only AI.
 
 AI summaries can make up quotes, so marrow doesn't take the AI's word for it:
 
-1. Claude writes the digest and must back every point with a line from the article.
+1. Claude writes the digest and must back every point with a line from the original.
 2. Ordinary code looks for that line, **word for word**. It checks the digits too.
 3. Mistakes go back to Claude once. Whatever still fails gets a red warning.
 
@@ -99,7 +101,7 @@ Share a link, get the digest as a GitHub comment a few minutes later. Digests ar
    - **Open URL** `https://github.com/YOU/marrow-inbox/issues/new?title=` followed by the encoded text
 3. In X: Share, pick the shortcut, tap **Create**. GitHub notifies you when the digest is ready.
 
-Paywalled article: paste its text into the issue body.
+Paywalled article or paper: paste its text into the issue body.
 
 ## How it fits together
 

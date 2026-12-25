@@ -46,7 +46,7 @@ def embed(data) -> str:
 
 
 REPO = "https://github.com/n1khilmane/marrow"
-ABOUT = "Marrow turns a long article into a short digest: the point, how well it is backed up, and a picture of the idea."
+ABOUT = "Research papers and articles, explained like a friend at a whiteboard. The point in minutes, with every quote checked."
 
 
 def page(title: str, body: str, root: str = "", here: str = "", script: str = "", public: bool = False) -> str:
@@ -139,14 +139,14 @@ def guess_game(guess: dict) -> str:
 <details><summary>Show me the answer</summary><p><b>{e(guess["options"][guess["answer"]])}.</b> {e(guess["why"])}</p></details></section>"""
 
 
-def strip(paper: dict) -> str:
+def strip(paper: dict, title: str = "The paper in five panels") -> str:
     """The paper as a five-panel comic."""
     panels = "".join(
         f'<li class="box {key}{" key" if key == "idea" else ""}">{doodle(paper["story"][key]["doodle"])}'
         f'<div class="word"><h3>{title}</h3><p>{e(paper["story"][key]["text"])}</p></div></li>'
         for key, title, _ in PANELS
     )
-    return f"""<section data-depth="2"><div class="board"><h2>The paper in five panels</h2><ol class="strip">{panels}</ol></div>
+    return f"""<section data-depth="2"><div class="board"><h2>{title}</h2><ol class="strip">{panels}</ol></div>
 <div class="like"><h3>Think of it this way</h3><p class="lead">{e(paper["like"])}</p><p><b>Where that breaks down:</b> {e(paper["unlike"])}</p></div></section>"""
 
 
@@ -233,7 +233,7 @@ def library_page(digests: list[dict]) -> str:
     topics = "".join(f"<option>{e(t)}</option>" for t in sorted({d["topic"] for d in digests}))
     tools = f"""<div class="tools"><label>Search<input id="find" type="search" placeholder="A word or a name"></label>
 <label>Topic<select id="topic"><option value="">All topics</option>{topics}</select></label></div>"""
-    empty = '<p class="empty">Nothing here yet. Run <code>marrow digest &lt;link&gt;</code> to add your first article.</p>'
+    empty = '<p class="empty">Nothing here yet. Run <code>marrow digest &lt;link&gt;</code> to add your first article or paper.</p>'
     papers = sum(d["source"].get("kind") == "paper" for d in digests)
     counts = ((papers, "paper"), (len(digests) - papers, "article"))
     count = " and ".join(f"{n} {name}{'' if n == 1 else 's'}" for n, name in counts if n) or "0 articles"
