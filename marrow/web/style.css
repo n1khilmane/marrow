@@ -68,7 +68,7 @@ mark.dry{background-size:0 100%}mark.lit{transition:background-size .7s .15s eas
 .wait path{opacity:0}.wait .word,.wait text{opacity:0}.wait .bar{clip-path:inset(-4px 100% -4px 0)}
 .play path{stroke-dasharray:1;animation:pen var(--for,.5s) var(--at,0s) ease-in-out both}.play .word,.play text{animation:word .35s var(--at,0s) both}
 .play .bar{animation:fill .8s var(--at,0s) ease-out both}
-@keyframes fill{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px -4px -4px 0)}}@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes word{from{opacity:0}}
+@keyframes fill{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px -4px -4px 0)}}@keyframes pen{from{stroke-dashoffset:1;opacity:0}2%{opacity:1}to{stroke-dashoffset:0}}@keyframes word{from{opacity:0}}
 @media(min-width:900px){.pic:is(.steps,.loop):not(:has(>li:nth-child(5))){grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:52px;max-width:none}.pic:is(.steps,.loop):not(:has(>li:nth-child(5)))>li{flex-direction:column;align-items:flex-start;gap:8px}.pic:is(.steps,.loop):not(:has(>li:nth-child(5))) .arrow{left:auto;right:-40px;bottom:calc(50% - 21px);rotate:-90deg}}
 @media(max-width:560px){.depth legend{float:none;width:100%;padding:0}.depth{gap:0 18px}.timeline>li{grid-template-columns:86px 1fr;gap:16px}.timeline b{font-size:16.5px}.timeline>li>div{padding-left:20px}.versus{grid-template-columns:1fr;gap:26px}.versus>li,.versus>li+li{border:0;padding:0}.versus>li+li{border-top:2.4px solid var(--ink);padding-top:22px}}
 @media(prefers-reduced-motion:reduce){.play path,.play .word,.play text,.play .bar{animation:none}}

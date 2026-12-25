@@ -1,17 +1,55 @@
+<div align="center">
+
 # marrow
 
-Send a link. Keep what matters. **[See an example](https://nikhilmane.com/marrow/)**
+**Send a link. Keep what matters.**
 
-Marrow reads a long article, PDF, X post or thread and gives you a digest you can trust:
+<a href="https://nikhilmane.com/marrow/"><img src="docs/hero.gif" width="800" alt="A stick person turns a 27 minute page of scribbles into a 2 minute note"></a>
 
-- **Verdict:** skip it, the digest is enough, or read the original (and which sections)
-- **Motive:** what the author wants you to believe, and what they gain
-- **Points:** each marked shown, argued or just asserted, with the line it came from
-- **One picture** of the main idea, and jargon in everyday words
+[See a real digest](https://nikhilmane.com/marrow/sample.html) · [Set it up](#laptop) · [How it works](#how-it-fits-together)
+
+</div>
+
+You save long articles. You don't read them. Marrow reads them, then explains each one like a friend at a whiteboard, and tells you honestly whether the original is worth your time.
+
+## Watch one get explained
+
+<div align="center"><img src="docs/digest.gif" width="720" alt="A digest scrolling by: a highlighter marks the key phrase, bars draw themselves, and a click shows the exact line behind a point"></div>
+
+That's "Attention Is All You Need", a 27 minute paper, in 2 minutes. Skim only the yellow and you still get the point.
+
+## Read the colors
+
+| Marker | Means |
+|---|---|
+| 🟡 Yellow | The words to read if you read nothing else |
+| 🟢 Green | Shown with evidence, or the digest is enough |
+| 🟠 Orange | Argued but not shown. Think twice. |
+| 🔴 Red | Just asserted, or a quote that couldn't be verified |
+| 🟣 Lilac | The part of the picture that matters most |
+
+## Why trust it?
+
+AI summaries can make up quotes, so marrow doesn't take the AI's word for it:
+
+1. Claude writes the digest and must back every point with a line from the article.
+2. Ordinary code looks for that line, **word for word**. It checks the digits too.
+3. Mistakes go back to Claude once. Whatever still fails gets a red warning.
+
+Click **See the line it came from** under any point to check it yourself.
+
+## What's in a digest
+
+- **A verdict:** skip it, the digest is enough, or read the original (and which sections)
+- **The motive:** what the author wants you to believe, and what they gain
+- **One picture** that draws itself, and jargon in everyday words
+- **10 seconds, 1 minute, or all of it:** you choose how deep to go
 - **Recall:** questions that come back after 1, 3, 7, 21 and 60 days
 - **Connections** to things you've already read
 
-Code checks each point's quote, and the digits in the digest, against the article. Anything it can't find is marked.
+It reads articles, PDFs, X posts and threads.
+
+<div align="center"><img src="docs/phone.png" width="760" alt="Three phone screens: the verdict, a bar chart, and highlighted points"></div>
 
 ## Laptop
 
