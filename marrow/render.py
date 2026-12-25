@@ -74,6 +74,9 @@ def picture(pic: dict) -> str:
     """Items carry .word so app.js can write them in turn, like someone at a whiteboard."""
     kind, items, defs = pic["kind"], pic["items"], ""
 
+    def key(item: dict) -> str:
+        return " key" if item.get("key") else ""
+
     def words(item: dict) -> str:
         return f'<div class="word"><b>{e(item["label"])}</b><span>{e(item["note"])}</span></div>'
 
@@ -82,27 +85,27 @@ def picture(pic: dict) -> str:
         defs = """<svg width="0" height="0" aria-hidden="true"><defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="9" stroke="#1a1a1a" stroke-width="3"/></pattern>
 <filter id="wobble" x="-2%" y="-20%" width="104%" height="140%"><feTurbulence baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter></defs></svg>"""
         rows = "".join(
-            f'<li><b>{e(i["label"])}</b><span class="value">{show_number(i["value"] or 0)} {e(pic["unit"])}</span>'
-            f'<svg class="bar" aria-hidden="true"><rect y="2" width="{abs(i["value"] or 0) / top * 100:.1f}%" height="22" fill="url(#hatch)" stroke="#1a1a1a" stroke-width="2.2" filter="url(#wobble)"/></svg>'
+            f'<li class="item{key(i)}"><b>{e(i["label"])}</b><span class="value">{show_number(i["value"] or 0)} {e(pic["unit"])}</span>'
+            f'<svg class="bar" aria-hidden="true"><rect class="fill" y="2" width="{abs(i["value"] or 0) / top * 100:.1f}%" height="22"/><rect y="2" width="{abs(i["value"] or 0) / top * 100:.1f}%" height="22" fill="url(#hatch)" stroke="#1a1a1a" stroke-width="2.2" filter="url(#wobble)"/></svg>'
             f"<small>{e(i['note'])}</small></li>"
             for i in items
         )
     elif kind == "versus":
         rows = "".join(
             f"<li><h4>{e(name)}</h4><ul>"
-            + "".join(f"<li>{doodle(i.get('doodle', ''))}{words(i)}</li>" for i in items if i["side"] == side)
+            + "".join(f"<li class='item{key(i)}'>{doodle(i.get('doodle', ''))}{words(i)}</li>" for i in items if i["side"] == side)
             + "</ul></li>"
             for side, name in zip("ab", pic["sides"])
         )
     elif kind == "timeline":
         rows = "".join(
-            f'<li><b class="word">{e(i["label"])}</b><div>{doodle(i.get("doodle", ""))}<span class="word">{e(i["note"])}</span></div></li>'
+            f'<li class="item{key(i)}"><b class="word">{e(i["label"])}</b><div>{doodle(i.get("doodle", ""))}<span class="word">{e(i["note"])}</span></div></li>'
             for i in items
         )
     else:
         joined = kind in ("steps", "loop")
         rows = "".join(
-            f'<li class="box">{doodle(i.get("doodle", ""))}{words(i)}{arrow() if joined and n < len(items) else ""}</li>'
+            f'<li class="box{key(i)}">{doodle(i.get("doodle", ""))}{words(i)}{arrow() if joined and n < len(items) else ""}</li>'
             for n, i in enumerate(items, 1)
         )
     again = ""
@@ -174,7 +177,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
 <section data-depth="2" class="claim"><h2>What the author wants you to believe</h2><p class="lead">{e(digest["claim"])}</p><p><b>Who's talking:</b> {e(digest["stake"])}</p>{shared}</section>
 <section data-depth="2" class="picture">{picture(digest["picture"])}</section>
 <section data-depth="3"><h2>The points that matter</h2><ol class="points">{points}</ol></section>
-<section data-depth="3" class="pair"><div><h2>Where to be careful</h2>{bullets(digest["doubts"])}</div>{use}</section>
+<section data-depth="3" class="pair"><div class="careful"><h2>Where to be careful</h2>{bullets(digest["doubts"])}</div>{use}</section>
 {jargon}{related}
 <section data-depth="3" class="recall"><h2>Say it back from memory</h2>{recall}<p>These come back in <a href="{root}recall.html">Recall</a> tomorrow, then further apart as you get them right.</p></section>
 <footer>{original}<p>Written by AI from the original. Quotes are checked by code; the interpretation isn't.</p></footer></main>"""

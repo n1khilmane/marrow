@@ -119,5 +119,8 @@ def stamp(digest: dict, text: str) -> dict:
     picture = digest["picture"]
     if any(p.startswith("picture: ") for p in find_problems(digest, text)):
         picture["kind"] = "steps"
+    keys = [item for item in picture["items"] if item.get("key")]
+    for item in keys[2:]:  # colour everything and nothing stands out
+        item["key"] = False
     digest["unknown_numbers"] = sorted({n for _, n in unknown_numbers(digest, text)})
     return digest

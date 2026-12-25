@@ -58,6 +58,7 @@ DIGEST = _obj(
                 label=_text("One to five words"),
                 note=_text("Under 90 characters"),
                 value={"type": ["number", "null"], "description": "bars only: a number stated in the article"},
+                key={"type": "boolean", "description": "True for the one or two items that matter most, else false"},
                 doodle={
                     "type": "string",
                     "enum": [*DOODLES, ""],
