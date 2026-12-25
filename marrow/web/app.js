@@ -82,4 +82,34 @@
     };
     next();
   }
+
+  // Front page on your own computer: paste a link, wait, open the digest
+  if ($("add")) {
+    const say = (text) => { $("status").textContent = text; };
+    const call = async (path, options) => {
+      const reply = await fetch(path, { headers: { "X-Marrow": "1", "Content-Type": "application/json" }, ...options });
+      const data = await reply.json();
+      if (!reply.ok) throw new Error(data.error);
+      return data;
+    };
+    $("add").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("add").querySelector("button");
+      button.disabled = true;
+      say("Starting...");
+      try {
+        const { job } = await call("api/digest", { method: "POST", body: JSON.stringify({ url: $("url").value }) });
+        for (;;) {
+          const state = await call(`api/jobs/${job}`);
+          if (state.error) throw new Error(state.error);
+          if (state.page) { location.href = state.page; return; }
+          say(state.note);
+          await new Promise((done) => setTimeout(done, 1200));
+        }
+      } catch (error) {
+        say(error.message || "Lost contact with marrow. Is it still running?");
+        button.disabled = false;
+      }
+    });
+  }
 }

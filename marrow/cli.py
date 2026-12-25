@@ -4,45 +4,32 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import brain, fetch, library, render
+from . import brain, fetch, library, pipeline, render, server
 from .schema import VERDICTS
 
 
-def get_source(args) -> fetch.Source:
-    if args.file:
-        text = sys.stdin.read() if args.file == "-" else Path(args.file).expanduser().read_text()
-        return fetch.from_text(text, url=args.url or "", title=args.title)
-    if not args.url:
-        raise fetch.FetchError("Give a link, or use --file for saved text.")
-    return fetch.read(args.url)
+def saved_text(args) -> str | None:
+    if not args.file:
+        return None
+    return sys.stdin.read() if args.file == "-" else Path(args.file).expanduser().read_text()
 
 
 def cmd_read(args) -> None:
-    source = get_source(args)
+    source = pipeline.get_source(args.url or "", saved_text(args), args.title)
     print(f"{source.title or source.url}\n{source.author} · {source.site} · {source.date} · {source.minutes} min\n")
     for warning in source.warnings:
         print(f"! {warning}")
     print(source.text)
 
 
-def make_digest(args, say=lambda text: None) -> dict:
-    """Read, write, check and save. Returns the saved digest."""
-    if args.url and not args.file and not args.again and (known := library.find(args.url)):
-        say("Already in your library. Use --again to redo it.")
-        return known
-    say("Reading the link...")
-    source = get_source(args)
-    for warning in source.warnings:
-        say(f"! {warning}")
-    say(f"{source.words:,} words, about {source.minutes} min to read. Writing the digest...")
-    written = brain.write_digest(source, library.load_all()[:40])
-    digest = library.assemble(written, source.meta() | {"asked": args.url or ""})
-    library.save(digest)
-    return digest
-
-
 def cmd_digest(args) -> None:
-    digest = make_digest(args, say=lambda text: print(text, file=sys.stderr))
+    digest = pipeline.run(
+        args.url or "",
+        text=saved_text(args),
+        title=args.title,
+        again=args.again,
+        say=lambda text: print(text, file=sys.stderr),
+    )
     checked = sum(p["checked"] for p in digest["points"])
     print(f"\n{digest['headline']}\n{VERDICTS[digest['verdict']['call']]}: {digest['verdict']['why']}\n")
     print(f"{digest['gist']}\n")
@@ -77,6 +64,9 @@ def build_parser() -> argparse.ArgumentParser:
     cmd = commands.add_parser("build", help="write your library as a static site")
     cmd.add_argument("--out", default="site", help="folder to write to (default: site)")
     cmd.set_defaults(run=cmd_build)
+    cmd = commands.add_parser("serve", help="open marrow in your browser and paste links there")
+    cmd.add_argument("--port", type=int, default=4747)
+    cmd.set_defaults(run=lambda args: server.serve(args.port))
     return parser
 
 
