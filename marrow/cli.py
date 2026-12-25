@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import brain, fetch, library
+from . import brain, fetch, library, render
 from .schema import VERDICTS
 
 
@@ -51,6 +51,13 @@ def cmd_digest(args) -> None:
     print(f"\n{checked} of {len(digest['points'])} quotes found word for word in the article.")
 
 
+def cmd_build(args) -> None:
+    out = Path(args.out).expanduser()
+    digests = library.load_all()
+    render.build(digests, out)
+    print(f"Built {len(digests)} digests. Open {(out / 'index.html').resolve()}")
+
+
 def add_source_args(parser) -> None:
     parser.add_argument("url", nargs="?", help="link to an article, PDF or X post")
     parser.add_argument("--file", help="read saved text instead (- for stdin), for paywalled pages")
@@ -67,6 +74,9 @@ def build_parser() -> argparse.ArgumentParser:
     add_source_args(cmd)
     cmd.add_argument("--again", action="store_true", help="redo a link that is already saved")
     cmd.set_defaults(run=cmd_digest)
+    cmd = commands.add_parser("build", help="write your library as a static site")
+    cmd.add_argument("--out", default="site", help="folder to write to (default: site)")
+    cmd.set_defaults(run=cmd_build)
     return parser
 
 
