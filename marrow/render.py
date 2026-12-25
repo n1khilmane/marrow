@@ -13,12 +13,15 @@ from .schema import VERDICTS
 from .sketch import arrow, doodle, svg
 
 WEB = Path(str(files("marrow") / "web"))
-ASSETS = ("style.css", "app.js", "icon.svg", "app.webmanifest")
+ASSETS = (
+    "style.css", "app.js", "icon.svg", "app.webmanifest",
+    "excalifont.woff2", "excalifont-ext.woff2", "excalifont-license.txt",
+)  # fmt: skip
 STRENGTH = {"shown": "Shown with evidence", "argued": "Argued, not shown", "asserted": "Just asserted"}
 RELATION = {"agrees": "Agrees with", "disagrees": "Disagrees with", "builds on": "Builds on"}
 CSP = (
     "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; "
-    "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+    "style-src 'self'; font-src 'self'; "
     "base-uri 'none'; form-action 'none'"
 )
 
@@ -47,7 +50,6 @@ def page(title: str, body: str, root: str = "", here: str = "", script: str = ""
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <link rel="icon" href="{root}icon.svg"><link rel="manifest" href="{root}app.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="{root}style.css"></head>
 <body><nav><a class="logo" href="{root}index.html">marrow</a>{nav}</nav>
 {body}
