@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "marrow"
 version = "0.1.0"
-description = "Send a link, keep what matters."
+description = "Research papers and articles, explained like a friend at a whiteboard, with checked quotes."
 requires-python = ">=3.11"
 dependencies = ["trafilatura>=2.0", "pypdf>=5.0"]
 

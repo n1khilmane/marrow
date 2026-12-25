@@ -39,7 +39,7 @@ def cmd_digest(args) -> None:
     print(f"{digest['gist']}\n")
     for point in digest["points"]:
         print(f"- {point['point']}{'' if point['checked'] else ' [quote not verified]'}")
-    print(f"\n{checked} of {len(digest['points'])} quotes found word for word in the article.")
+    print(f"\n{checked} of {len(digest['points'])} quotes found word for word in the original.")
 
 
 def cmd_build(args) -> None:
@@ -71,13 +71,13 @@ def cmd_serve(args) -> None:
 
 
 def add_source_args(parser) -> None:
-    parser.add_argument("url", nargs="?", help="link to an article, PDF or X post")
+    parser.add_argument("url", nargs="?", help="link to an article, research paper, PDF or X post")
     parser.add_argument("--file", help="read a saved PDF or text file instead (- for stdin), for paywalled pages")
     parser.add_argument("--title", default="", help="title to use with --file")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="marrow", description="Send a link, keep what matters.")
+    parser = argparse.ArgumentParser(prog="marrow", description="Research papers and articles, explained simply. Send a link, keep what matters.")
     commands = parser.add_subparsers(dest="command", required=True)
     cmd = commands.add_parser("read", help="show the clean text of a link")
     add_source_args(cmd)

@@ -7,7 +7,7 @@ import tempfile
 
 from . import check
 from .fetch import Source
-from .schema import DIGEST
+from .schema import DIGEST, PAPER
 
 RULES = """You turn articles into digests for one busy, curious reader who is new to most fields.
 
@@ -35,6 +35,22 @@ Choosing the picture. It must show the main mechanism or finding, not decorate:
 - steps: a process with an end. loop: a process that feeds itself. timeline: dated events (dates as labels).
 - bars: 2 to 8 comparable numbers in one unit, all stated in the article.
 - versus: two options or before/after, using side a and b. layers: parts stacked on each other, top first.
+"""
+
+PAPER_RULES = """
+This one is a research paper. The reader wants to enjoy it and really understand it, and would not get through the original.
+
+- Assume no background in the field. Start from a situation anyone knows, then get to the method.
+- Tell the story in order: each panel should make the reader want the next one.
+- No formulas or symbols. Say what a formula does.
+- Say what a score measures and what it was compared with, or the number means nothing.
+- Keep apart what the authors measured and what they only suggest.
+- 'stake': who did the work, who paid if stated, and whether the text says it was peer reviewed.
+- 'doubts': look for a small sample, a missing or weak comparison, a test on one kind of data, authors testing their own product.
+- 'sections': always name the one to three sections, figures or tables most worth opening in the original.
+- Doodles: draw things from this paper's own world, such as a bug, a queue or a house. Avoid the stock idea, search, chart and warning.
+- 'like': pick a comparison that works the way the idea works, not one that only sounds similar.
+- 'picture': show how the idea works, unless the result is far more interesting. The strip already tells the story.
 """
 
 
@@ -84,7 +100,8 @@ def write_digest(source: Source, earlier: list[dict], ask=ask_claude) -> dict:
         f"<earlier_digests>\n{json.dumps(known, ensure_ascii=False)}\n</earlier_digests>\n\n"
         f"<article>\n{source.text}\n</article>\n\nWrite the digest."
     )
-    digest = ask(RULES, prompt, DIGEST)
+    rules, shape = (RULES + PAPER_RULES, PAPER) if source.kind == "paper" else (RULES, DIGEST)
+    digest = ask(rules, prompt, shape)
     problems = check.find_problems(digest, source.text)
     if problems:
         retry = (
@@ -92,7 +109,7 @@ def write_digest(source: Source, earlier: list[dict], ask=ask_claude) -> dict:
             "Your draft failed these checks against the article:\n- " + "\n- ".join(problems) + "\n\n"
             "Return the whole digest again with these fixed. Drop a claim you can't support."
         )
-        second = ask(RULES, retry, DIGEST)
+        second = ask(rules, retry, shape)
         if len(check.find_problems(second, source.text)) <= len(problems):
             digest = second
     known_ids = {d["id"] for d in earlier}

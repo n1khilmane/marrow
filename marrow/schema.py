@@ -21,6 +21,14 @@ VERDICTS = {
     "enough": "This digest is enough",
     "read": "Read the original",
 }
+# A paper told as a five-panel strip: (key, heading, what to write)
+PANELS = (
+    ("puzzle", "The puzzle", "What nobody could do or didn't know, through one concrete situation"),
+    ("idea", "The idea", "The one new idea, as something you could picture"),
+    ("test", "The test", "How they checked it, and against what"),
+    ("result", "What happened", "The main result, with its number if there is one"),
+    ("catch", "The catch", "The biggest thing they didn't show or that could go wrong"),
+)
 PICTURES = ("steps", "loop", "timeline", "bars", "versus", "layers")
 
 DIGEST = _obj(
@@ -32,7 +40,7 @@ DIGEST = _obj(
     verdict=_obj(
         call={"type": "string", "enum": list(VERDICTS)},
         why=_text("One sentence. Name who should still read it, if anyone."),
-        sections=_list(_text("Name of a section worth reading in full"), "Only for 'read'; else empty", 0, 4),
+        sections=_list(_text("Name of a section worth reading in full"), "Only for 'read' or a research paper; else empty", 0, 4),
     ),
     points=_list(
         _obj(
@@ -98,4 +106,22 @@ DIGEST = _obj(
         3,
     ),
     topic=_text("One or two words, such as AI agents, Markets, Health"),
+)
+
+_PANEL = {
+    "doodle": {"type": "string", "enum": list(DOODLES), "description": "Drawing for this panel. Use a different one in each"},
+}
+PAPER = _obj(
+    **DIGEST["properties"],
+    paper=_obj(
+        story=_obj(**{key: _obj(text=_text(f"{about}. Under 130 characters"), **_PANEL) for key, _, about in PANELS}),
+        like=_text("'Like ...': an everyday comparison for the idea, from home, school, food, sport or travel. One or two sentences"),
+        unlike=_text("Where that comparison stops being true, in one sentence"),
+        guess=_obj(
+            question=_text("A question about a surprising result, that a newcomer can guess at. The headline and gist must not give it away"),
+            options=_list(_text("A short, believable answer"), "Three different answers, only one right", 3, 3),
+            answer={"type": "integer", "enum": [0, 1, 2], "description": "Position of the right option, from 0. Vary it"},
+            why=_text("Why that is the answer, in one or two sentences. Do not repeat the answer itself"),
+        ),
+    ),
 )
