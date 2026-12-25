@@ -41,6 +41,10 @@ def cmd_digest(args) -> None:
 
 def cmd_build(args) -> None:
     out = Path(args.out).expanduser()
+    if args.public:
+        render.build_public(out)
+        print(f"Built the public site: front page and one example. Open {(out / 'index.html').resolve()}")
+        return
     digests = library.load_all()
     render.build(digests, out)
     print(f"Built {len(digests)} digests. Open {(out / 'index.html').resolve()}")
@@ -81,6 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmd.set_defaults(run=cmd_digest)
     cmd = commands.add_parser("build", help="write your library as a static site")
     cmd.add_argument("--out", default="site", help="folder to write to (default: site)")
+    cmd.add_argument("--public", action="store_true", help="only the front page and an example, not your library")
     cmd.set_defaults(run=cmd_build)
     cmd = commands.add_parser("serve", help="open marrow in your browser and paste links there")
     cmd.add_argument("--port", type=int, default=4747)

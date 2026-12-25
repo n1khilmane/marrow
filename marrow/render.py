@@ -45,16 +45,25 @@ def embed(data) -> str:
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
 
 
-def page(title: str, body: str, root: str = "", here: str = "", script: str = "") -> str:
-    nav = "".join(
-        f'<a href="{root}{name}.html"{" aria-current=page" if name == here else ""}>{label}</a>'
-        for name, label in (("library", "Library"), ("recall", "Recall"))
-    )
+REPO = "https://github.com/n1khilmane/marrow"
+ABOUT = "Marrow turns a long article into a short digest: the point, how well it is backed up, and a picture of the idea."
+
+
+def page(title: str, body: str, root: str = "", here: str = "", script: str = "", public: bool = False) -> str:
+    """With public=True, link only to pages the public site has."""
+    if public:
+        nav = f'<a href="sample.html">Example</a><a href="{REPO}">GitHub</a>'
+    else:
+        nav = "".join(
+            f'<a href="{root}{name}.html"{" aria-current=page" if name == here else ""}>{label}</a>'
+            for name, label in (("library", "Library"), ("recall", "Recall"))
+        )
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
+<meta name="description" content="{ABOUT}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{ABOUT}">
 <link rel="icon" href="{root}icon.svg"><link rel="manifest" href="{root}app.webmanifest">
 <link rel="stylesheet" href="{root}style.css"></head>
 <body><nav><a class="logo" href="{root}index.html">marrow</a>{nav}</nav>
@@ -129,7 +138,7 @@ def receipt(point: dict) -> str:
     )
 
 
-def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
+def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public: bool = False) -> str:
     source, verdict = digest["source"], digest["verdict"]
     url = link(source["url"])
     byline = " · ".join(e(x) for x in (source["author"], source["site"], source["date"]) if x)
@@ -165,6 +174,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
     recall = "".join(
         f"<details><summary>{e(r['question'])}</summary><p>{e(r['answer'])}</p></details>" for r in digest["recall"]
     )
+    back = "Recall" if public else f'<a href="{root}recall.html">Recall</a>'
     original = f'<a class="button" href="{url}" rel="noreferrer">Open the original</a>' if url else ""
     minutes = digest_minutes(digest)
     return f"""<main class="digest" data-id="{e(digest["id"])}">
@@ -179,7 +189,7 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../") -> str:
 <section data-depth="3"><h2>The points that matter</h2><ol class="points">{points}</ol></section>
 <section data-depth="3" class="pair"><div class="careful"><h2>Where to be careful</h2>{bullets(digest["doubts"])}</div>{use}</section>
 {jargon}{related}
-<section data-depth="3" class="recall"><h2>Say it back from memory</h2>{recall}<p>These come back in <a href="{root}recall.html">Recall</a> tomorrow, then further apart as you get them right.</p></section>
+<section data-depth="3" class="recall"><h2>Say it back from memory</h2>{recall}<p>These come back in {back} tomorrow, then further apart as you get them right.</p></section>
 <footer>{original}<p>Written by AI from the original. Quotes are checked by code; the interpretation isn't.</p></footer></main>"""
 
 
@@ -217,12 +227,26 @@ def recall_page(digests: list[dict]) -> str:
     return page("Recall · marrow", body, here="recall", script=data)
 
 
+def copy_assets(out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ASSETS:
+        shutil.copy(WEB / name, out / name)
+
+
+def build_public(out: Path) -> None:
+    """The front page and one example. Never reads the library, so it can't leak one."""
+    from .landing import landing_page, sample_page
+
+    copy_assets(out)
+    (out / "index.html").write_text(landing_page(0, public=True))
+    (out / "sample.html").write_text(sample_page(public=True))
+
+
 def build(digests: list[dict], out: Path) -> None:
     from .landing import landing_page, sample_page
 
-    (out / "d").mkdir(parents=True, exist_ok=True)
-    for name in ASSETS:
-        shutil.copy(WEB / name, out / name)
+    copy_assets(out)
+    (out / "d").mkdir(exist_ok=True)
     titles = {d["id"]: d["headline"] for d in digests}
     for old in (out / "d").glob("*.html"):
         if old.stem not in titles:
