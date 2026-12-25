@@ -42,7 +42,7 @@ def save(digest: dict) -> Path:
         raise ValueError("bad digest id")
     folder = home() / "digests"
     folder.mkdir(parents=True, exist_ok=True)
-    if digest["source"]["url"] and (old := find(digest["source"]["url"])) and old["id"] != digest["id"]:
+    if (old := same_article(digest)) and old["id"] != digest["id"]:
         (folder / f"{old['id']}.json").unlink()
     path = folder / f"{digest['id']}.json"
     draft = path.with_suffix(".tmp")
@@ -64,3 +64,10 @@ def find(url: str) -> dict | None:
         if source["url"] and wanted in (key(source["url"]), key(source.get("asked") or source["url"])):
             return digest
     return None
+
+
+def same_article(digest: dict) -> dict | None:
+    """The saved digest of the same link, or of the same pasted text."""
+    if digest["source"]["url"]:
+        return find(digest["source"]["url"])
+    return next((d for d in load_all() if d["id"] == digest["id"]), None)

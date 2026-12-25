@@ -13,9 +13,9 @@ def test_good_draft_passes(draft, text):
 
 def test_quote_ignores_punctuation_but_not_words(text):
     flat = check.flatten(text)
-    assert check.has_quote("“Reads were  40% faster” … “the main risk”", flat)
+    assert check.has_quote("“Reads were  40% faster, with a cache”", flat)
     assert not check.has_quote("reads were 40% slower with a cache", flat)
-    assert not check.has_quote("the main risk ... reads were 40% faster", flat)  # wrong order
+    assert not check.has_quote("reads were 40% faster ... the main risk", flat)  # stitched together
     assert not check.has_quote("cache", flat)  # too short to prove anything
 
 

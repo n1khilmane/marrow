@@ -1,5 +1,6 @@
 """Turn a link into clean text, and say so when part of it is missing."""
 
+import http.client
 import io
 import ipaddress
 import json
@@ -8,7 +9,9 @@ import socket
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, field
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
+
+from .check import is_cjk
 
 MAX_BYTES = 25_000_000
 MAX_CHARS = 600_000
@@ -28,6 +31,12 @@ class FetchError(Exception):
     """The link could not be read. The message is safe to show the user."""
 
 
+def count_words(text: str) -> int:
+    """Chinese and Japanese have no spaces, so two characters count as a word there."""
+    cjk = sum(map(is_cjk, text))
+    return len("".join(" " if is_cjk(ch) else ch for ch in text).split()) + cjk // 2
+
+
 @dataclass
 class Source:
     url: str
@@ -43,7 +52,7 @@ class Source:
 
     @property
     def words(self) -> int:
-        return len(self.text.split())
+        return count_words(self.text)
 
     @property
     def minutes(self) -> int:
@@ -66,7 +75,10 @@ def check_url(url: str) -> str:
         raise FetchError(f"Can't find the site {parts.hostname}.") from err
     if any(not ipaddress.ip_address(item[4][0].split("%")[0]).is_global for item in found):
         raise FetchError("That link points to a private network address.")
-    return urlunsplit(parts)
+    # Links copied from a phone often hold raw spaces or non-English letters.
+    path, query = (quote(p, safe="%/:=&?~+!$,;'@()*[]") for p in (parts.path, parts.query))
+    host = parts.netloc if parts.netloc.isascii() else parts.netloc.encode("idna").decode()
+    return urlunsplit((parts.scheme, host, path, query, ""))
 
 
 class _SafeRedirect(urllib.request.HTTPRedirectHandler):
@@ -94,7 +106,7 @@ def download(url: str) -> tuple[bytes, str, str]:
     except urllib.error.HTTPError as err:
         hint = " The site blocks automated readers. Save the text and use --file." if err.code in (401, 402, 403, 429) else ""
         raise FetchError(f"The site answered with error {err.code}.{hint}") from err
-    except (urllib.error.URLError, TimeoutError, OSError) as err:
+    except (http.client.HTTPException, ValueError, OSError) as err:
         raise FetchError(f"Couldn't reach the site: {getattr(err, 'reason', err)}") from err
 
 
@@ -160,14 +172,14 @@ def parse_html(body: bytes | str, url: str) -> Source:
 
 def _read_pdf(body: bytes, url: str) -> Source:
     from pypdf import PdfReader
-    from pypdf.errors import PyPdfError
+    from pypdf.errors import DependencyError, PyPdfError
 
     try:
         reader = PdfReader(io.BytesIO(body))
         pages = [page.extract_text() or "" for page in reader.pages]
         info = reader.metadata
-    except (PyPdfError, ValueError, KeyError) as err:
-        raise FetchError("Couldn't open that PDF.") from err
+    except (PyPdfError, DependencyError, ValueError, KeyError) as err:
+        raise FetchError("Couldn't open that PDF. It may be damaged or locked.") from err
     source = Source(url=url, text="\n\n".join(pages), kind="pdf", site=urlsplit(url).hostname or "")
     source.title = str(info.title or "") if info else ""
     source.author = str(info.author or "") if info else ""
@@ -207,8 +219,14 @@ def parse_x(data: dict, url: str) -> tuple[Source, str]:
     author = f"{who.get('name', '')} (@{who.get('screen_name', '')})"
     source = Source(url=url, author=author, site="X", kind="post", date=_x_date(status))
 
-    article = status.get("article")
+    quoted = status.get("quote") or {}
+    article = status.get("article") or quoted.get("article")
     if article:
+        if not status.get("article"):  # a short post pointing at someone else's X article
+            source.shared_by, source.shared_note = author, status.get("text", "")
+            writer = quoted.get("author") or {}
+            source.author = f"{writer.get('name', '')} (@{writer.get('screen_name', '')})"
+            source.date, source.url = _x_date(quoted), quoted.get("url") or url
         blocks = (article.get("content") or {}).get("blocks") or []
         source.title = article.get("title") or ""
         source.text = "\n\n".join(b.get("text", "") for b in blocks) or article.get("preview_text", "")
@@ -220,7 +238,6 @@ def parse_x(data: dict, url: str) -> tuple[Source, str]:
     posts = [p for p in data.get("thread") or [status] if isinstance(p, dict)] or [status]
     own = [p for p in posts if (p.get("author") or {}).get("id") == who.get("id")]
     texts = [p.get("text", "") for p in own]
-    quoted = status.get("quote") or {}
     if quoted.get("text"):
         name = (quoted.get("author") or {}).get("screen_name", "")
         texts.append(f"[Quoted post by @{name}] {quoted['text']}")
