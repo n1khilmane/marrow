@@ -184,6 +184,8 @@ def recall_page(digests: list[dict]) -> str:
 
 
 def build(digests: list[dict], out: Path) -> None:
+    from .landing import landing_page, sample_page
+
     (out / "d").mkdir(parents=True, exist_ok=True)
     for name in ASSETS:
         shutil.copy(WEB / name, out / name)
@@ -195,4 +197,5 @@ def build(digests: list[dict], out: Path) -> None:
         (out / "d" / f"{digest['id']}.html").write_text(digest_page(digest, titles))
     (out / "library.html").write_text(library_page(digests))
     (out / "recall.html").write_text(recall_page(digests))
-    (out / "index.html").write_text(library_page(digests))
+    (out / "index.html").write_text(landing_page(len(digests)))
+    (out / "sample.html").write_text(sample_page())
