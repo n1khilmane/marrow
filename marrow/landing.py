@@ -2,7 +2,7 @@
 
 import json
 
-from .render import STRENGTH, WEB, digest_body, digest_minutes, e, page, picture
+from .render import STRENGTH, WEB, digest_body, digest_minutes, e, marked, page, picture
 from .sketch import scene
 
 
@@ -44,7 +44,7 @@ def landing_page(count: int, live: bool = False) -> str:
 <div><dt>Will I remember it?</dt><dd>Two or three questions come back after a day, then further apart.</dd></div>
 <div><dt>Have I seen this before?</dt><dd>New digests are linked to earlier ones they agree with, dispute or build on.</dd></div></dl></section>
 <section class="proof"><h2>You can check every point</h2><p>AI summaries can make up quotes. Marrow searches the article for each one, word for word, using ordinary code. A quote that isn't there gets a warning.</p>
-<div class="pairing"><div><small>The digest says</small><h3>{e(checked[0]["point"])}</h3><span class="tag {e(checked[0]["strength"])}">{STRENGTH[checked[0]["strength"]]}</span></div>
+<div class="pairing"><div><small>The digest says</small><h3>{marked(checked[0]["point"], checked[0].get("mark"))}</h3><span class="tag {e(checked[0]["strength"])}">{STRENGTH[checked[0]["strength"]]}</span></div>
 <div><small>The article says</small><p class="box">{e(checked[0]["quote"])}</p></div></div>
 <p>In this example, {len(checked)} of {len(points)} quotes were found. <a href="sample.html">Read the whole digest</a></p></section>
 <section>{picture(PIPELINE)}</section>

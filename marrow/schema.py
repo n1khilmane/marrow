@@ -26,6 +26,7 @@ PICTURES = ("steps", "loop", "timeline", "bars", "versus", "layers")
 DIGEST = _obj(
     headline=_text("The finding in plain words, under 80 characters. Not the article's own title."),
     gist=_text("Two sentences a smart friend outside the field would follow."),
+    gist_mark=_text("The 3 to 8 words of the gist to highlight, copied exactly from it"),
     claim=_text("What the author wants you to believe or do after reading. One or two sentences."),
     stake=_text("Who the author is and what they gain if you agree. Say 'Not clear from the text' if unknown."),
     verdict=_obj(
@@ -36,6 +37,7 @@ DIGEST = _obj(
     points=_list(
         _obj(
             point=_text("One idea as a full plain sentence, under 110 characters"),
+            mark=_text("The 2 to 7 words of 'point' to highlight, copied exactly from it"),
             detail=_text("One or two sentences: the evidence, number or example behind it"),
             quote=_text("A passage copied character for character from the article that backs this point, 8 to 40 words"),
             strength={

@@ -103,11 +103,19 @@ def find_problems(digest: dict, text: str) -> list[str]:
     return problems
 
 
+def valid_mark(mark: str, text: str) -> str:
+    """Highlight only words that are really there, and never the whole sentence."""
+    mark = mark.strip()
+    return mark if mark and mark in text and len(mark) < 0.8 * len(text) else ""
+
+
 def stamp(digest: dict, text: str) -> dict:
     """Record what passed. Unverified quotes stay visible but marked, never shown as real."""
     flat = flatten(text)
     for point in digest["points"]:
         point["checked"] = has_quote(point["quote"], flat)
+        point["mark"] = valid_mark(point.get("mark", ""), point["point"])
+    digest["gist_mark"] = valid_mark(digest.get("gist_mark", ""), digest["gist"])
     picture = digest["picture"]
     if any(p.startswith("picture: ") for p in find_problems(digest, text)):
         picture["kind"] = "steps"

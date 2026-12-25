@@ -1,7 +1,7 @@
 /* A whiteboard and one black marker. Excalifont: SIL Open Font License, see excalifont-license.txt */
 @font-face{font-family:Excalifont;src:url(excalifont.woff2) format("woff2");font-display:swap;unicode-range:U+20-7e,U+a0-ff,U+131,U+152-153,U+2bc,U+2c6,U+2da,U+2dc,U+2013-2014,U+2018-201a,U+201c-201e,U+2020,U+2022,U+2024-2026,U+2030,U+2039-203a,U+20ac,U+2122,U+2212}
 @font-face{font-family:Excalifont;src:url(excalifont-ext.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-137,U+139-149,U+14c-151,U+154-17e,U+192,U+218-21b,U+1e80-1e85,U+1ef2-1ef3}
-:root{color-scheme:light;--ink:#1a1a1a;--soft:#5c5c5c;--line:#c9c9c9;--hand:Excalifont,"Comic Neue",system-ui,sans-serif;--wobble:255px 18px 225px 16px/16px 225px 18px 255px}
+:root{color-scheme:light;--ink:#1a1a1a;--soft:#5c5c5c;--line:#c9c9c9;--yellow:#ffe45c;--hand:Excalifont,"Comic Neue",system-ui,sans-serif;--wobble:255px 18px 225px 16px/16px 225px 18px 255px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 var(--hand);overflow-x:clip;overflow-wrap:break-word}
 h1,h2,h3,h4,figcaption{font-family:var(--hand);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
@@ -54,6 +54,9 @@ code{border:1.5px solid var(--line);padding:1px 6px;border-radius:6px;overflow-w
 .home>header{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 50px;align-items:center}.scene{width:100%;max-width:480px;justify-self:center}
 form .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}form input[type=url]{flex:1 1 220px;margin:0}#status{min-height:1.6em;margin:10px 0 0}
 .pairing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 50px;margin:26px 0}.pairing h3{font-size:clamp(25px,3vw,31px);margin:6px 0 10px}.pairing .box{padding:18px 22px;font-size:19px}
+/* One swipe of a highlighter. app.js adds .dry, then .lit as each phrase scrolls into view */
+mark{color:inherit;background:linear-gradient(178deg,transparent 14%,var(--yellow) 18% 86%,transparent 91%) 0 0/100% 100% no-repeat;padding:0 .18em;margin:0 -.18em;border-radius:.5em .2em .6em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.dry{background-size:0 100%}mark.lit{transition:background-size .7s .15s ease-out}
 /* Pen strokes: app.js adds .play when a drawing scrolls into view */
 .wait path{stroke-dasharray:1;stroke-dashoffset:1}.wait .word,.wait text{opacity:0}.wait .bar{clip-path:inset(-4px 100% -4px 0)}
 .play path{stroke-dasharray:1;animation:pen var(--for,.5s) var(--at,0s) ease-in-out both}.play .word,.play text{animation:word .35s var(--at,0s) both}
