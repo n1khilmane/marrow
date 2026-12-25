@@ -2,7 +2,7 @@
 
 import json
 
-from .render import STRENGTH, WEB, digest_body, digest_minutes, e, marked, page, picture
+from .render import REPO, STRENGTH, WEB, digest_body, digest_minutes, e, marked, page, picture
 from .sketch import scene
 
 
@@ -22,7 +22,7 @@ def sample() -> dict:
     return json.loads((WEB / "sample.json").read_text())
 
 
-def landing_page(count: int, live: bool = False) -> str:
+def landing_page(count: int, live: bool = False, public: bool = False) -> str:
     d = sample()
     source, points = d["source"], d["points"]
     checked = [p for p in points if p["checked"]]
@@ -33,6 +33,8 @@ def landing_page(count: int, live: bool = False) -> str:
         start = '<p><a class="button" href="sample.html">See a real digest</a></p>'
     more = f'<a href="library.html">Open your library ({count})</a>' if count else '<a href="sample.html">See a real digest</a>'
     more = f"<p>{more}</p>" if live or count else ""
+    if public:
+        more = f'<p>Runs on your own computer with your Claude account. <a href="{REPO}">Get it on GitHub</a></p>'
     body = f"""<main class="home"><header><div><h1>Send a link. Keep what matters.</h1>
 <p class="gist">Marrow reads the long article for you. It tells you if the original is worth your time, what the author wants you to believe, and how well they back it up.</p>{start}{more}</div>
 {scene(source["minutes"], digest_minutes(d), min(len(points), 4))}</header>
@@ -50,9 +52,9 @@ def landing_page(count: int, live: bool = False) -> str:
 <section>{picture(PIPELINE)}</section>
 <section class="limits"><h2>What it won't do</h2><ul><li>Get past a paywall. Save the text yourself and it will digest that.</li>
 <li>Guarantee the interpretation. Quotes and digits are checked, but judgement is still the AI's.</li><li>Replace a great piece of writing. When the original is the point, it says so.</li></ul></section></main>"""
-    return page("marrow: keep what matters", body)
+    return page("marrow: keep what matters", body, public=public)
 
 
-def sample_page() -> str:
+def sample_page(public: bool = False) -> str:
     d = sample()
-    return page(d["headline"], digest_body(d, {}, root=""))
+    return page(d["headline"], digest_body(d, {}, root="", public=public), public=public)

@@ -9,8 +9,9 @@ concurrency:
   group: digest-${{ github.event.issue.number }}
 jobs:
   digest:
-    # Only you can spend your Claude quota
-    if: github.actor == github.repository_owner && startsWith(github.event.issue.title, 'http')
+    # Private copies only: comments on a public repo would show everyone what you read.
+    # And only the owner can spend their Claude quota.
+    if: github.event.repository.private && github.actor == github.repository_owner && startsWith(github.event.issue.title, 'http')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
