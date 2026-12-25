@@ -1,7 +1,7 @@
-/* A whiteboard and one black marker. Excalifont: SIL Open Font License, see excalifont-license.txt */
+/* A whiteboard, a black marker, and a few colours that mean something. Excalifont: SIL Open Font License, see excalifont-license.txt */
 @font-face{font-family:Excalifont;src:url(excalifont.woff2) format("woff2");font-display:swap;unicode-range:U+20-7e,U+a0-ff,U+131,U+152-153,U+2bc,U+2c6,U+2da,U+2dc,U+2013-2014,U+2018-201a,U+201c-201e,U+2020,U+2022,U+2024-2026,U+2030,U+2039-203a,U+20ac,U+2122,U+2212}
 @font-face{font-family:Excalifont;src:url(excalifont-ext.woff2) format("woff2");font-display:swap;unicode-range:U+100-130,U+132-137,U+139-149,U+14c-151,U+154-17e,U+192,U+218-21b,U+1e80-1e85,U+1ef2-1ef3}
-:root{color-scheme:light;--ink:#1a1a1a;--soft:#5c5c5c;--line:#c9c9c9;--yellow:#ffe45c;--hand:Excalifont,"Comic Neue",system-ui,sans-serif;--wobble:255px 18px 225px 16px/16px 225px 18px 255px}
+:root{color-scheme:light;--ink:#1a1a1a;--soft:#5c5c5c;--line:#c9c9c9;--yellow:#ffe45c;--green:#1c7c40;--orange:#b8560a;--red:#c42a20;--lilac:#e9e2ff;--hand:Excalifont,"Comic Neue",system-ui,sans-serif;--wobble:255px 18px 225px 16px/16px 225px 18px 255px}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 var(--hand);overflow-x:clip;overflow-wrap:break-word}
 h1,h2,h3,h4,figcaption{font-family:var(--hand);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
@@ -54,6 +54,13 @@ code{border:1.5px solid var(--line);padding:1px 6px;border-radius:6px;overflow-w
 .home>header{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 50px;align-items:center}.scene{width:100%;max-width:480px;justify-self:center}
 form .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}form input[type=url]{flex:1 1 220px;margin:0}#status{min-height:1.6em;margin:10px 0 0}
 .pairing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 50px;margin:26px 0}.pairing h3{font-size:clamp(25px,3vw,31px);margin:6px 0 10px}.pairing .box{padding:18px 22px;font-size:19px}
+/* Marker colours carry meaning: green solid, orange think twice, red don't trust yet, lilac look here */
+.tag.shown,.chip.enough{color:var(--green)}.tag.argued{color:var(--orange)}.tag.asserted,.receipt.bad summary,.warn{color:var(--red)}
+.chip.enough{border-color:currentColor}.verdict.enough:not(.drawn){border-color:var(--green)}.verdict.enough .outline{stroke:var(--green);stroke-width:2.8}.verdict.enough b{color:var(--green)}
+.careful h2{color:var(--orange)}.careful li::marker{color:var(--orange)}
+.box.key{background:var(--lilac)}.versus .key .word,.timeline .key div .word{background:var(--lilac);border-radius:var(--wobble);padding:4px 12px;margin:-4px -12px;width:fit-content}.timeline .key>div::before{background:var(--lilac);box-shadow:0 0 0 4px var(--lilac)}.bar .fill{fill:none}.bars .key .fill{fill:var(--lilac)}.bars .key .value{background:var(--lilac);border-radius:var(--wobble);padding:0 10px}
+/* The fill goes in after the outline, as you would with a marker */
+.board .key,.board .key .word{transition:background-color .6s 1.2s}.board.wait .key,.board.wait .key .word{background-color:transparent;transition:none}
 /* One swipe of a highlighter. app.js adds .dry, then .lit as each phrase scrolls into view */
 mark{color:inherit;background:linear-gradient(178deg,transparent 14%,var(--yellow) 18% 86%,transparent 91%) 0 0/100% 100% no-repeat;padding:0 .18em;margin:0 -.18em;border-radius:.5em .2em .6em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 mark.dry{background-size:0 100%}mark.lit{transition:background-size .7s .15s ease-out}
@@ -63,5 +70,5 @@ mark.dry{background-size:0 100%}mark.lit{transition:background-size .7s .15s eas
 .play .bar{animation:fill .8s var(--at,0s) ease-out both}
 @keyframes fill{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px -4px -4px 0)}}@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes word{from{opacity:0}}
 @media(min-width:900px){.pic:is(.steps,.loop):not(:has(>li:nth-child(5))){grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:52px;max-width:none}.pic:is(.steps,.loop):not(:has(>li:nth-child(5)))>li{flex-direction:column;align-items:flex-start;gap:8px}.pic:is(.steps,.loop):not(:has(>li:nth-child(5))) .arrow{left:auto;right:-40px;bottom:calc(50% - 21px);rotate:-90deg}}
-@media(max-width:560px){.depth legend{float:none;width:100%;padding:0}.depth{gap:0 18px}.timeline>li{grid-template-columns:76px 1fr;gap:18px}.timeline b{font-size:21px}.timeline>li>div{padding-left:20px}.versus{grid-template-columns:1fr;gap:26px}.versus>li,.versus>li+li{border:0;padding:0}.versus>li+li{border-top:2.4px solid var(--ink);padding-top:22px}}
+@media(max-width:560px){.depth legend{float:none;width:100%;padding:0}.depth{gap:0 18px}.timeline>li{grid-template-columns:86px 1fr;gap:16px}.timeline b{font-size:16.5px}.timeline>li>div{padding-left:20px}.versus{grid-template-columns:1fr;gap:26px}.versus>li,.versus>li+li{border:0;padding:0}.versus>li+li{border-top:2.4px solid var(--ink);padding-top:22px}}
 @media(prefers-reduced-motion:reduce){.play path,.play .word,.play text,.play .bar{animation:none}}

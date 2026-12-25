@@ -19,3 +19,10 @@ def test_older_digests_have_no_highlight():
 
 def test_phone_uses_bold():
     assert phone.md_marked("it saves time, often", "saves time") == "it **saves time**, often"
+
+
+def test_at_most_two_items_get_colour(draft, text):
+    draft["picture"]["items"] = [dict(draft["picture"]["items"][0], key=True) for _ in range(4)]
+    done = check.stamp(draft, text)
+    assert [i["key"] for i in done["picture"]["items"]] == [True, True, False, False]
+    assert render.picture(done["picture"]).count("box key") == 2
