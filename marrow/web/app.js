@@ -7,6 +7,67 @@
   };
   const make = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);
 
+  // Whiteboard: pen outlines at each box's real size, then draw things as they come into view
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const outline = (box, seed) => {
+    let n = seed * 97 + 13;
+    const j = (size) => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648 - 0.5) * 2 * size;
+    const w = box.offsetWidth, h = box.offsetHeight;
+    const p = (x, y) => `${(x + j(2.5)).toFixed(1)} ${(y + j(2.5)).toFixed(1)}`;
+    const side = (x1, y1, x2, y2) => `C${p(x1 + (x2 - x1) * 0.3, y1 + (y2 - y1) * 0.3)} ${p(x1 + (x2 - x1) * 0.7, y1 + (y2 - y1) * 0.7)} ${p(x2, y2)}`;
+    return `M${p(3, 1)}${side(3, 1, w, 2)}${side(w, 2, w - 1, h)}${side(w - 1, h, 1, h - 1)}${side(1, h - 1, 2, -4)}`;
+  };
+  const boxes = [...document.querySelectorAll(".box")];
+  const fit = (box) => box.querySelector(".outline path").setAttribute("d", outline(box, boxes.indexOf(box) + 1));
+  for (const box of boxes) {
+    const svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+    svg.setAttribute("class", "outline");
+    svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("pathLength", "1");
+    svg.append(path);
+    box.prepend(svg);
+    box.classList.add("drawn");
+    fit(box);
+  }
+  if (self.ResizeObserver) {
+    const sizes = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target)));
+    boxes.forEach((box) => sizes.observe(box));
+  }
+  const play = (board) => {
+    const marks = [...board.querySelectorAll("path, .word, text, .bar")];
+    // The arrow comes after the words of its own box, which is the order in the page
+    const length = Math.min(4.5, marks.length * 0.2), each = length / Math.max(marks.length, 1);
+    marks.forEach((mark, i) => {
+      mark.style.setProperty("--at", `${(i * each).toFixed(2)}s`);
+      mark.style.setProperty("--for", `${Math.max(0.25, each * 1.6).toFixed(2)}s`);
+    });
+    board.classList.remove("wait", "play");
+    void board.getBoundingClientRect();
+    board.classList.add("play");
+  };
+  const boards = [...document.querySelectorAll(".board, .scene")];
+  if (!still && self.IntersectionObserver) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) { seen.unobserve(target); play(target); }
+    }, { rootMargin: "0px 0px -20% 0px" });
+    for (const board of boards) {
+      board.classList.add("wait");
+      seen.observe(board);
+      const button = board.querySelector(".replay");
+      if (button) { button.hidden = false; button.addEventListener("click", () => play(board)); }
+    }
+    // Words must never stay hidden: draw anything on screen that the observer missed
+    addEventListener("scrollend", () => setTimeout(rescue, 1500));
+    setTimeout(rescue, 2000);
+    function rescue() {
+      for (const board of boards) {
+        const { top, bottom } = board.getBoundingClientRect();
+        if (board.classList.contains("wait") && top < innerHeight * 0.8 && bottom > 0) play(board);
+      }
+    }
+  }
+
   // Digest page: how much to show
   const depth = document.querySelector(".depth");
   if (depth) {
