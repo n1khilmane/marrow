@@ -1,0 +1,219 @@
+{
+  "headline": "A program read heart traces better than the average cardiologist in one test",
+  "gist": "The authors trained a program on 64,121 short heartbeat recordings, each marked up by trained technicians. On 336 new recordings it matched a panel of three heart doctors more closely than the average single heart doctor did.",
+  "gist_mark": "more closely than the average single heart doctor",
+  "claim": "A very deep pattern-finding network, given enough labelled recordings, can spot many irregular heart rhythms better than an individual cardiologist. The authors hope it will save experts time and help places with few cardiologists.",
+  "stake": "Rajpurkar, Hannun, Haghpanahi and two others; the project page is on a Stanford machine learning group site. Recordings came from the Zio Patch, made by iRhythm Technologies. The text does not state funding, author ties to the company or peer review; it is an arXiv preprint.",
+  "verdict": {
+    "call": "enough",
+    "why": "The idea and main result survive a summary; people who build medical AI or read heart traces should still check the per-rhythm scores.",
+    "sections": [
+      "Table 1 (scores for each rhythm)",
+      "5 Analysis, with Figure 4 (which rhythms get mixed up)",
+      "3 Data (how the labels were made)"
+    ]
+  },
+  "points": [
+    {
+      "point": "The program agreed with the expert panel more than the average lone cardiologist did.",
+      "mark": "more than the average lone cardiologist",
+      "detail": "F1 is a score that drops for both false alarms and misses; higher is better and 1 is perfect. For naming the rhythms in each recording, the program got 0.809 and the cardiologists averaged 0.751.",
+      "quote": "The model outperforms the cardiologist average in both precision and recall.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The authors credit much of the success to a far larger set of labelled recordings.",
+      "mark": "far larger set of labelled recordings",
+      "detail": "They used 64,121 recordings from 29,163 patients; a popular older set covers 47 patients. They did not report training on less data to measure how much size helped.",
+      "quote": "Key to the performance of the model is a large annotated dataset and a very deep convolutional network",
+      "strength": "argued",
+      "checked": true
+    },
+    {
+      "point": "It clearly beat the doctors' average on heart block, where telling types apart matters.",
+      "mark": "clearly beat the doctors' average on heart block",
+      "detail": "On second-by-second labels for the dangerous Mobitz II type, it scored 0.689 against 0.535. The similar-looking Wenckebach type is usually considered harmless.",
+      "quote": "Wenckebach is considered benign and Mobitz II is considered pathological, requiring immediate attention",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "It did not win everywhere: doctors were better at ventricular tachycardia.",
+      "mark": "doctors were better at ventricular tachycardia",
+      "detail": "For this rhythm the doctors' average was 0.769 against 0.694 per recording, and 0.566 against 0.506 second by second. Only 17 test patients had it.",
+      "quote": "The model outperforms the average cardiologist performance on most rhythms",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Many of its mistakes were irregular rhythms confused with a normal one.",
+      "mark": "irregular rhythms confused with a normal one",
+      "detail": "The authors expect part of this comes from unclear start and end points. They also call mix-ups between similar-looking rhythms understandable.",
+      "quote": "Many arrhythmias are confused with the sinus rhythm.",
+      "strength": "shown",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "steps",
+    "title": "A raw heart trace becomes a rhythm label about every second",
+    "unit": "",
+    "sides": [],
+    "items": [
+      {
+        "label": "Patch records heartbeat",
+        "note": "A wearable patch picks up the heart's electrical signal from one viewpoint",
+        "value": null,
+        "key": false,
+        "doodle": "heart",
+        "side": ""
+      },
+      {
+        "label": "30-second strip",
+        "note": "The signal is measured 200 times a second and fed in raw",
+        "value": null,
+        "key": false,
+        "doodle": "document",
+        "side": ""
+      },
+      {
+        "label": "Stacked pattern finders",
+        "note": "33 filtering layers look for shapes, taking in wider stretches of time as they go",
+        "value": null,
+        "key": true,
+        "doodle": "gear",
+        "side": ""
+      },
+      {
+        "label": "Weigh 14 options",
+        "note": "A last layer gives odds for 12 irregular rhythms, normal rhythm or noise",
+        "value": null,
+        "key": false,
+        "doodle": "scales",
+        "side": ""
+      },
+      {
+        "label": "Label each second",
+        "note": "The output shows which rhythm occurs and when it starts and stops",
+        "value": null,
+        "key": true,
+        "doodle": "clock",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "The test was small: 336 recordings from 328 patients, with only 17 to 44 patients for each irregular rhythm. The text gives no margins of error.",
+    "The program is compared with the average of individual cardiologists. The text does not say whether it beat the best of them.",
+    "All recordings described come from one device, the Zio Patch, and patients with abnormal rhythms were chosen on purpose. Results in everyday patients or on other machines are not shown.",
+    "It was scored on labelling strips, not on patient care. It also does not detect heart attacks, ventricular fibrillation and several other serious problems."
+  ],
+  "use": [
+    "When you see 'better than doctors', ask which doctors, whether it means their average, and who decided the right answer.",
+    "Look past the overall score to each condition: here the program trailed the doctors on ventricular tachycardia."
+  ],
+  "jargon": [
+    {
+      "term": "ECG",
+      "plain": "A recording of the heart's electrical activity, drawn as a wavy line over time."
+    },
+    {
+      "term": "Arrhythmia",
+      "plain": "An irregular heart rhythm. Some kinds are harmless and some need urgent care."
+    },
+    {
+      "term": "Single-lead",
+      "plain": "Recorded from one electrical viewpoint. Multiple-lead recordings can reveal more problems."
+    },
+    {
+      "term": "Convolutional neural network",
+      "plain": "A program that learns to spot small patterns in data, then combines them into bigger ones."
+    },
+    {
+      "term": "Sinus rhythm",
+      "plain": "The heart's normal rhythm."
+    },
+    {
+      "term": "Precision (positive predictive value)",
+      "plain": "Of the times it named a rhythm, how often it was right."
+    },
+    {
+      "term": "Recall (sensitivity)",
+      "plain": "Of all the real cases of a rhythm, how many it caught."
+    },
+    {
+      "term": "F1",
+      "plain": "One score combining precision and recall. Higher is better, and 1 is perfect."
+    }
+  ],
+  "recall": [
+    {
+      "question": "How did the authors decide what the right answer was for each test recording?",
+      "answer": "A committee of three cardiologists discussed it and agreed on labels. The program and six other cardiologists were then scored against those labels."
+    },
+    {
+      "question": "Why does 'better than cardiologists' need care here?",
+      "answer": "The program beat the average of individual cardiologists on a small test set. It did not win on every rhythm, and patient outcomes were not tested."
+    },
+    {
+      "question": "What two things do the authors say made the program work?",
+      "answer": "A very large set of labelled recordings and a very deep network that turns a raw trace into a running series of rhythm labels."
+    }
+  ],
+  "connections": [],
+  "topic": "Medical AI",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "A patch records your heartbeat for days. Someone must spot the odd rhythms, and older software often got them wrong.",
+        "doodle": "heart"
+      },
+      "idea": {
+        "text": "Show a deep network 64,121 marked-up strips, so it learns to name the rhythm second by second.",
+        "doodle": "robot"
+      },
+      "test": {
+        "text": "On 336 new strips, three-doctor panels set the answers. The program and 6 other cardiologists were scored against them.",
+        "doodle": "people"
+      },
+      "result": {
+        "text": "Naming the rhythms in each strip, the program scored 0.809 out of 1. The cardiologists averaged 0.751.",
+        "doodle": "trophy"
+      },
+      "catch": {
+        "text": "Just 17 test patients had ventricular tachycardia, a rhythm where the doctors' average beat the program.",
+        "doodle": "scales"
+      }
+    },
+    "like": "Like learning to name dance styles by hearing thousands of songs with each section labelled. You first notice single beats, then how they group, until you can call out the style as the music plays.",
+    "unlike": "A music fan could explain the choice and notice a brand-new style, while this program can only pick from its 14 fixed labels.",
+    "guess": {
+      "question": "The program's mistakes had a pattern. What were many irregular rhythms mistaken for?",
+      "options": [
+        "A normal heart rhythm",
+        "The most dangerous rhythm",
+        "Noise from a loose patch"
+      ],
+      "answer": 0,
+      "why": "The authors think part of the cause is that it is often unclear exactly when an irregular rhythm starts and stops. Some signs are also faint, such as a small wave hidden by noise."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "a-program-read-heart-traces-better-than-the-averag-5d4e11d8",
+  "source": {
+    "url": "https://arxiv.org/abs/1707.01836",
+    "title": "Cardiologist-Level Arrhythmia Detection with Convolutional Neural Networks",
+    "author": "Rajpurkar, Pranav; Hannun, Awni Y.; Haghpanahi, Masoumeh and 2 more",
+    "site": "arXiv preprint",
+    "date": "2017-07-06",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 3408,
+    "minutes": 15,
+    "asked": "https://arxiv.org/abs/1707.01836"
+  },
+  "made": "2026-12-26T00:22:35+00:00"
+}

@@ -1,0 +1,228 @@
+{
+  "headline": "Six sleep trackers could tell sleep from wake, but often got the stage wrong",
+  "gist": "Fifty-three healthy young adults slept one night in a lab wearing six popular trackers alongside medical-grade sleep and heart sensors. The trackers matched the lab on asleep-or-awake 86 to 89% of the time, but matched on the exact sleep stage only 50 to 65% of the time.",
+  "gist_mark": "exact sleep stage only 50 to 65%",
+  "claim": "The authors say all six devices are good enough to track when and how long healthy adults sleep. They say all six still need to improve at naming specific sleep stages.",
+  "stake": "Three researchers at Central Queensland University's Sleep Lab, funded by the Australian Institute of Sport. Their group receives research funding and equipment from WHOOP, one of the brands tested; they say WHOOP had no part in the design, conduct or reporting. It appeared in the journal Sensors, but the text does not say whether it was peer reviewed.",
+  "verdict": {
+    "call": "enough",
+    "why": "The main numbers survive a summary; open the tables if you own one of these devices or plan to use one in research.",
+    "sections": [
+      "Table 3 (match with the lab, by device)",
+      "Table 4 (minutes of sleep over- or under-counted)",
+      "4.3. Boundary Conditions"
+    ]
+  },
+  "points": [
+    {
+      "point": "All six devices need improvement at naming specific sleep stages.",
+      "mark": "need improvement at naming specific sleep stages",
+      "detail": "Somfit, a forehead patch, matched the lab most often at 65%. Oura reached 61%, WHOOP 60%, Apple Watch 53%, Polar 51% and Garmin 50%. Apple Watch had an easier task, with three categories instead of four or five.",
+      "quote": "The devices included in this study ranged from 50 to 65% agreement for multi-state sleep when compared to PSG.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Trackers catch sleep well but miss much of the time you lie awake.",
+      "mark": "miss much of the time you lie awake",
+      "detail": "All caught at least 90% of real sleep. They caught far less real wake: 26% for Apple Watch, 27% for Garmin, and 51 to 57% for the other four.",
+      "quote": "The detection of wake within sleep is difficult due to the similarity in movement between restful wake and sleep.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Apple Watch and Garmin added about 40 minutes of sleep that did not happen.",
+      "mark": "added about 40 minutes of sleep",
+      "detail": "The average overcount was 39.5 minutes for Apple Watch and 43.8 for Garmin. It was larger for people who slept badly.",
+      "quote": "Garmin overestimated total sleep time by an average of 43.8 min (Table 4), its absolute bias was 45.3 min (Table 4)",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Heart rate was accurate on most devices, but the variation between beats was harder.",
+      "mark": "variation between beats was harder",
+      "detail": "Four devices scored 'excellent' on heart rate. On heart rate variability only WHOOP did, and WHOOP supplied raw beat timings. Garmin was rated 'poor', but it was sampled for 3 minutes while people were awake.",
+      "quote": "The one device for which raw R-R intervals were provided, i.e., WHOOP 3.0, had an almost perfect agreement for measures of both heart rate and heart rate variability.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The better devices may still be useful for spotting lasting changes in your sleep stages.",
+      "mark": "useful for spotting lasting changes",
+      "detail": "The authors name Oura, WHOOP and Somfit. This is a suggestion: each person was tested for one night, so change over time was never measured.",
+      "quote": "may be used to monitor for sustained, meaningful changes in sleep architecture (i.e., time spent in different stages of sleep)",
+      "strength": "argued",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "bars",
+    "title": "No tracker matched the lab's sleep stage more than 65% of the time",
+    "unit": "%",
+    "sides": [],
+    "items": [
+      {
+        "label": "Somfit",
+        "note": "Forehead patch that also reads brain activity; five categories",
+        "value": 65,
+        "key": true,
+        "doodle": "brain",
+        "side": ""
+      },
+      {
+        "label": "Oura Ring 2",
+        "note": "Finger ring; four categories",
+        "value": 61,
+        "key": false,
+        "doodle": "heart",
+        "side": ""
+      },
+      {
+        "label": "WHOOP 3.0",
+        "note": "Wrist band; four categories",
+        "value": 60,
+        "key": false,
+        "doodle": "gear",
+        "side": ""
+      },
+      {
+        "label": "Apple Watch S6",
+        "note": "Read through a third-party app; only three categories",
+        "value": 53,
+        "key": false,
+        "doodle": "clock",
+        "side": ""
+      },
+      {
+        "label": "Polar Vantage V",
+        "note": "Sports watch; four categories",
+        "value": 51,
+        "key": false,
+        "doodle": "flag",
+        "side": ""
+      },
+      {
+        "label": "Garmin 245",
+        "note": "Sports watch; four categories",
+        "value": 50,
+        "key": true,
+        "doodle": "trophy",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "The authors call all six valid for total sleep time, yet they cite a typical error limit of under 30 minutes. Only Oura met it, at 29.0; the others ran from 30.3 to 48.1.",
+    "The test covered 53 healthy, very active young adults for one night in a dark, quiet lab. The authors say it is unclear how the devices do in patients or people who lie awake a lot.",
+    "It is not a fair race between brands. WHOOP and Somfit supplied data directly, while Apple Watch was read through a third-party app, Sleep Watch, in coarse 5-minute blocks.",
+    "The lab answer key came from one technician. Trained technicians also disagree with each other at times, so even the gold standard is not perfect."
+  ],
+  "use": [
+    "Treat last night's deep or REM sleep figure as a rough estimate, not a measurement.",
+    "If you slept badly, suspect that your tracker is overcounting. Most of the devices tested added more sleep on poor nights.",
+    "Look for changes that last, rather than reacting to one night. The authors suggest this for Oura, WHOOP and Somfit."
+  ],
+  "jargon": [
+    {
+      "term": "Polysomnography (PSG)",
+      "plain": "The lab sleep test: sensors on the head, face and body record brain activity, eye movement and muscle tone."
+    },
+    {
+      "term": "Epoch",
+      "plain": "A short slice of the night, here 30 seconds, that gets one label such as wake or deep sleep."
+    },
+    {
+      "term": "Cohen's kappa (κ)",
+      "plain": "A match score that takes lucky guesses into account. 1 is a perfect match; near 0 is little better than chance."
+    },
+    {
+      "term": "REM sleep",
+      "plain": "Rapid eye movement sleep, sometimes called dreaming sleep, though dreams also happen in other stages."
+    },
+    {
+      "term": "Heart rate variability (HRV)",
+      "plain": "How much the time gap between one heartbeat and the next changes, in thousandths of a second."
+    },
+    {
+      "term": "Photoplethysmography",
+      "plain": "Shining a small light into the skin to sense changes in blood volume and so work out the pulse."
+    },
+    {
+      "term": "Actigraphy",
+      "plain": "Judging sleep from movement: lots of motion means awake, long stillness means asleep."
+    },
+    {
+      "term": "Absolute bias",
+      "plain": "The average size of the error, ignoring whether it was too high or too low, so misses cannot cancel out."
+    }
+  ],
+  "recall": [
+    {
+      "question": "Why can a tracker match the lab almost 90% of the time and still be poor at noticing you are awake?",
+      "answer": "These sleepers were asleep for most of the night, so labelling nearly everything as sleep is usually right. Apple Watch scored 88% overall but caught only 26% of real wake."
+    },
+    {
+      "question": "Why is lying awake hard for a wearable to detect?",
+      "answer": "Someone resting quietly awake moves about as little as someone asleep. The authors suggest better devices also use signals such as heart rate."
+    },
+    {
+      "question": "Why should you not use this study as a simple ranking of brands?",
+      "answer": "Each device was compared with the lab, not with the others. They also differed in data source, time precision and number of sleep categories."
+    }
+  ],
+  "connections": [],
+  "topic": "Sleep trackers",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Your watch says you had plenty of deep sleep. It never saw your brain, so how would you know if it's right?",
+        "doodle": "clock"
+      },
+      "idea": {
+        "text": "Put six trackers on the same sleeper at once, next to the lab sensors that serve as the answer key.",
+        "doodle": "person"
+      },
+      "test": {
+        "text": "53 adults each slept one night in a lab. Every 30 seconds, tracker and lab labels were compared.",
+        "doodle": "house"
+      },
+      "result": {
+        "text": "Asleep or awake: 86 to 89% matched the lab. Exact sleep stage: only 50 to 65% did.",
+        "doodle": "scales"
+      },
+      "catch": {
+        "text": "All were healthy, active and mostly young. Nobody knows from this how trackers do for people with sleep disorders.",
+        "doodle": "people"
+      }
+    },
+    "like": "Like a parent peeking round the bedroom door to check on a child. Stillness is a good clue that they are asleep, but a child lying quietly awake can fool you, and you can't easily tell deep sleep from light.",
+    "unlike": "The trackers also read the pulse, and Somfit reads brain activity too, so they have more to go on than a glance from the door.",
+    "guess": {
+      "question": "When people were really awake in bed, how much of that time did the Apple Watch correctly mark as awake?",
+      "options": [
+        "About a quarter of it",
+        "About half of it",
+        "About nine-tenths of it"
+      ],
+      "answer": 0,
+      "why": "The lab check put the figure at 26%. Quiet wakefulness involves so little movement that it looks much like sleep, and the watch labelled 51% of real wake as light sleep."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "six-sleep-trackers-could-tell-sleep-from-wake-but-4ba33c66",
+  "source": {
+    "url": "https://www.mdpi.com/1424-8220/22/16/6317",
+    "title": "A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability in Healthy Adults",
+    "author": "Miller, Dean J.; Sargent, Charli; Roach, Gregory D.",
+    "site": "Sensors",
+    "date": "2022-08-22",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 7815,
+    "minutes": 34,
+    "asked": "https://www.mdpi.com/1424-8220/22/16/6317"
+  },
+  "made": "2026-12-26T00:25:37+00:00"
+}

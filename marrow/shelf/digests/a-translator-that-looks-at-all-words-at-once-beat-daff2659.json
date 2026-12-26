@@ -1,0 +1,238 @@
+{
+  "headline": "A translator that looks at all words at once beat ones that read in order",
+  "gist": "Most translation programs worked through a sentence one word after another, which made training slow. The authors built one, the Transformer, that compares every word with every other word at once, and it scored higher on two standard translation tests with less training.",
+  "gist_mark": "compares every word with every other word",
+  "claim": "The authors want you to believe that attention, a way for each word to draw on the other words that matter to it, can replace the older step-by-step designs. They say this gives better translations and faster training.",
+  "stake": "Eight authors, led by Ashish Vaswani, are testing their own design. The text carries a Google permission notice but does not list employers or funding. It is an arXiv preprint, and the text does not mention peer review.",
+  "topic": "AI models",
+  "verdict": {
+    "call": "enough",
+    "why": "The core idea and results survive a summary; only people who want to build or study such models need the full formulas and settings.",
+    "sections": [
+      "Section 3.2: Attention",
+      "Table 2: scores and training cost",
+      "Table 3: what happens when parts are changed"
+    ]
+  },
+  "points": [
+    {
+      "point": "Attention alone can do the job, without reading words in order.",
+      "mark": "Attention alone can do the job",
+      "detail": "Each word scores how relevant every other word is, then takes a blend weighted by those scores. Earlier systems mostly used attention as an add-on to a step-by-step network.",
+      "quote": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "It beat the best earlier English-to-German systems, even teams of models.",
+      "mark": "beat the best earlier English-to-German systems",
+      "detail": "It scored 28.4 on BLEU, a translation quality score where higher is better. The best earlier result in their table was 26.36, from several models combined.",
+      "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Dropping the word-by-word chain lets chips share the work, so training is faster.",
+      "mark": "lets chips share the work",
+      "detail": "The smaller version trained in 12 hours and the big one in 3.5 days, each on one machine with eight graphics chips. The smaller version still beat all earlier English-to-German scores.",
+      "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Several smaller comparisons side by side work better than one big one.",
+      "mark": "Several smaller comparisons side by side work better",
+      "detail": "The model runs eight sets of comparisons, called heads, in parallel. With only one, the score fell by 0.9 BLEU for about the same amount of computing.",
+      "quote": "While single-head attention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Because it sees all words at once, it must be told their order.",
+      "mark": "it must be told their order",
+      "detail": "The authors add a position pattern to each word before processing. A fixed wave pattern and a learned one gave nearly identical results.",
+      "quote": "in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence",
+      "strength": "argued",
+      "checked": true
+    },
+    {
+      "point": "The design also did well at mapping English grammar, though it was not the best.",
+      "mark": "also did well at mapping English grammar",
+      "detail": "It scored 92.7 on F1, a measure of how well its grammar trees match the correct ones, when given extra training data. The top system in the table scored 93.3.",
+      "quote": "Our results in Table 4 show that despite the lack of task-specific tuning our model performs surprisingly well",
+      "strength": "shown",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "versus",
+    "title": "Passing word to word is slow; looking at all words at once is not",
+    "unit": "",
+    "sides": [
+      "Step-by-step network",
+      "Transformer"
+    ],
+    "items": [
+      {
+        "label": "Reads in order",
+        "note": "Each word must wait for the one before it",
+        "value": null,
+        "key": false,
+        "doodle": "queue",
+        "side": "a"
+      },
+      {
+        "label": "Distant words",
+        "note": "A link between far-apart words passes through every step between them",
+        "value": null,
+        "key": false,
+        "doodle": "clock",
+        "side": "a"
+      },
+      {
+        "label": "Order is built in",
+        "note": "Going one by one already tells it which word came first",
+        "value": null,
+        "key": false,
+        "doodle": "yes",
+        "side": "a"
+      },
+      {
+        "label": "Reads all at once",
+        "note": "Every input word is compared with every other in parallel",
+        "value": null,
+        "key": true,
+        "doodle": "eye",
+        "side": "b"
+      },
+      {
+        "label": "Direct links",
+        "note": "Any two words connect in one step, however far apart",
+        "value": null,
+        "key": true,
+        "doodle": "people",
+        "side": "b"
+      },
+      {
+        "label": "Order is added",
+        "note": "Each word gets a position pattern so order is not lost",
+        "value": null,
+        "key": false,
+        "doodle": "flag",
+        "side": "b"
+      }
+    ]
+  },
+  "doubts": [
+    "The paper gives two scores for English-to-French: 41.8 in the abstract and Table 2, but 41.0 in the results text. It does not explain the gap.",
+    "The savings depend on the comparison. For English-to-German, the big model's estimated training cost equals one earlier single model's and is above another's.",
+    "Training costs are estimates based on training time, chip count and assumed chip speeds, not direct measurements.",
+    "The text says only one earlier system beat it at grammar, but its own table also lists another with 93.0 against its 92.7."
+  ],
+  "use": [
+    "When a model is called a 'Transformer', take it to mean a design built on attention rather than on reading step by step.",
+    "When a paper claims cheaper training, check which rival it is compared with and whether the cost was measured or estimated."
+  ],
+  "jargon": [
+    {
+      "term": "Attention",
+      "plain": "A way for a model to weigh which other words matter most to the word it is handling."
+    },
+    {
+      "term": "Self-attention",
+      "plain": "Attention among the words of one sentence, so each word is understood in light of the others."
+    },
+    {
+      "term": "Recurrent neural network",
+      "plain": "A model that goes through a sentence in order, carrying a running memory from word to word."
+    },
+    {
+      "term": "BLEU",
+      "plain": "A score for machine translation quality. Higher is better."
+    },
+    {
+      "term": "Encoder and decoder",
+      "plain": "Two halves of the model: one takes in the original sentence, the other writes the new one."
+    },
+    {
+      "term": "Multi-head attention",
+      "plain": "Several attention comparisons run side by side, each free to pick up something different."
+    },
+    {
+      "term": "Parallelization",
+      "plain": "Splitting work so that many parts are done at the same time."
+    },
+    {
+      "term": "Ensemble",
+      "plain": "Several models combined to give one answer."
+    }
+  ],
+  "recall": [
+    {
+      "question": "Why were the older step-by-step models hard to speed up?",
+      "answer": "Each step needed the result of the one before it. That meant the work within a sentence could not be split up and done at the same time."
+    },
+    {
+      "question": "Why does the Transformer need position information added to each word?",
+      "answer": "It compares all words at once, so nothing in the design tells it which came first. The added pattern supplies the order."
+    },
+    {
+      "question": "Which part of the Transformer's work still happens one step at a time?",
+      "answer": "Writing the output. It produces the translation piece by piece, using what it has already written, and the authors list making this less sequential as a future goal."
+    }
+  ],
+  "connections": [],
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "To translate a long sentence, programs went word by word. Each word waited its turn, so extra chips could not help much.",
+        "doodle": "queue"
+      },
+      "idea": {
+        "text": "Drop the line. Let every word look at all the others at once and take most from those that matter to it.",
+        "doodle": "eye"
+      },
+      "test": {
+        "text": "They trained it on millions of sentence pairs, then compared its translation scores with the best published systems.",
+        "doodle": "globe"
+      },
+      "result": {
+        "text": "English to German: 28.4 on BLEU, a translation quality score. The best earlier system got 26.36.",
+        "doodle": "trophy"
+      },
+      "catch": {
+        "text": "It still writes its translation one piece at a time, and very long texts make all that comparing costly.",
+        "doodle": "clock"
+      }
+    },
+    "like": "Like a group planning a dinner. Instead of whispering the plan from person to person, everyone sits at one table, hears everybody, and listens hardest to those whose dish affects their own.",
+    "unlike": "People at a table know who is sitting where, but the model has to be given each word's position.",
+    "guess": {
+      "question": "The model runs 8 sets of word comparisons side by side. What happened to translation quality when the authors used 32, with the same total computing?",
+      "options": [
+        "It got slightly worse",
+        "It rose sharply",
+        "It stayed exactly the same"
+      ],
+      "answer": 0,
+      "why": "The score went from 25.8 to 25.4 BLEU. Total computing was held constant, so each of the 32 sets had to be much smaller."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "a-translator-that-looks-at-all-words-at-once-beat-daff2659",
+  "source": {
+    "url": "https://arxiv.org/abs/1706.03762",
+    "title": "Attention Is All You Need",
+    "author": "Vaswani, Ashish; Shazeer, Noam; Parmar, Niki and 5 more",
+    "site": "arXiv preprint",
+    "date": "2017-06-12",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 4678,
+    "minutes": 20,
+    "asked": "https://arxiv.org/abs/1706.03762"
+  },
+  "made": "2026-12-25T15:59:22+00:00"
+}

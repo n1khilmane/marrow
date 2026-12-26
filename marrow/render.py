@@ -46,24 +46,29 @@ def embed(data) -> str:
 
 
 REPO = "https://github.com/n1khilmane/marrow"
+SITE = "https://nikhilmane.com/marrow/"
 ABOUT = "Research papers and articles, explained like a friend at a whiteboard. The point in minutes, with every quote checked."
 
 
-def page(title: str, body: str, root: str = "", here: str = "", script: str = "", public: bool = False) -> str:
-    """With public=True, link only to pages the public site has."""
+def page(
+    title: str, body: str, root: str = "", here: str = "", script: str = "", public: bool = False, about: str = ABOUT, image: str = ""
+) -> str:
+    """With public=True, link only to pages the public site has. The image is a path on that site, shown when a link is shared."""
     if public:
-        nav = f'<a href="sample.html">Example</a><a href="{REPO}">GitHub</a>'
+        current = " aria-current=page" if here == "library" else ""
+        nav = f'<a href="{root}library.html"{current}>Papers</a><a href="{REPO}">GitHub</a>'
     else:
         nav = "".join(
             f'<a href="{root}{name}.html"{" aria-current=page" if name == here else ""}>{label}</a>'
             for name, label in (("library", "Library"), ("recall", "Recall"))
         )
+    preview = f'\n<meta property="og:image" content="{SITE}{e(image)}"><meta name="twitter:card" content="summary_large_image">' if image else ""
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
-<meta name="description" content="{ABOUT}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{ABOUT}">
+<meta name="description" content="{e(about)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(about)}">{preview}
 <link rel="icon" href="{root}icon.svg"><link rel="manifest" href="{root}app.webmanifest">
 <link rel="stylesheet" href="{root}style.css"></head>
 <body><nav><a class="logo" href="{root}index.html">marrow</a>{nav}</nav>
@@ -161,7 +166,7 @@ def receipt(point: dict) -> str:
     )
 
 
-def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public: bool = False) -> str:
+def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public: bool = False, after: str = "") -> str:
     source, verdict = digest["source"], digest["verdict"]
     url = link(source["url"])
     byline = " · ".join(e(x) for x in (source["author"], source["site"], source["date"]) if x)
@@ -197,7 +202,9 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public:
     recall = "".join(
         f"<details><summary>{e(r['question'])}</summary><p>{e(r['answer'])}</p></details>" for r in digest["recall"]
     )
-    back = "Recall" if public else f'<a href="{root}recall.html">Recall</a>'
+    later = "Close the page and try these again tomorrow. That's what makes it stick."
+    if not public:
+        later = f'These come back in <a href="{root}recall.html">Recall</a> tomorrow, then further apart as you get them right.'
     original = f'<a class="button" href="{url}" rel="noreferrer">Open the original</a>' if url else ""
     minutes = digest_minutes(digest)
     paper = digest.get("paper")
@@ -215,8 +222,8 @@ def digest_body(digest: dict, titles: dict[str, str], root: str = "../", public:
 <section data-depth="3"><h2>The points that matter</h2><ol class="points">{points}</ol></section>
 <section data-depth="3" class="pair"><div class="careful"><h2>Where to be careful</h2>{bullets(digest["doubts"])}</div>{use}</section>
 {jargon}{related}
-<section data-depth="3" class="recall"><h2>Say it back from memory</h2>{recall}<p>These come back in {back} tomorrow, then further apart as you get them right.</p></section>
-<footer>{original}<p>Written by AI from the original. Quotes are checked by code; the interpretation isn't.</p></footer></main>"""
+<section data-depth="3" class="recall"><h2>Say it back from memory</h2>{recall}<p>{later}</p></section>
+<footer>{original}<p>Written by AI from the original. Quotes are checked by code; the interpretation isn't.</p>{after}</footer></main>"""
 
 
 def digest_page(digest: dict, titles: dict[str, str]) -> str:
@@ -262,10 +269,12 @@ def copy_assets(out: Path) -> None:
 
 
 def build_public(out: Path) -> None:
-    """The front page and one example. Never reads the library, so it can't leak one."""
+    """The front page, the example and the shelf of public papers. Never reads the reader's library, so it can't leak one."""
+    from . import shelf
     from .landing import landing_page, sample_page
 
     copy_assets(out)
+    shelf.build(out)
     (out / "index.html").write_text(landing_page(0, public=True))
     (out / "sample.html").write_text(sample_page(public=True))
 

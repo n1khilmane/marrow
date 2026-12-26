@@ -8,7 +8,7 @@ Send a link. Keep what matters.
 
 <a href="https://nikhilmane.com/marrow/"><img src="docs/hero.gif" width="800" alt="A stick person turns a 20 minute page of scribbles into a 3 minute note"></a>
 
-[See a real digest](https://nikhilmane.com/marrow/sample.html) · [Set it up](#laptop) · [How it works](#how-it-fits-together)
+[Read ten papers as comics](https://nikhilmane.com/marrow/library.html) · [Set it up](#laptop) · [How it works](#how-it-fits-together)
 
 </div>
 
@@ -30,6 +30,8 @@ Papers get extra treatment, because they're the hardest to finish:
 - **What to open.** The one to three figures or sections worth seeing in the original.
 
 No formulas and no background needed. Works for any field, not only AI.
+
+**[Start with one of these](https://nikhilmane.com/marrow/library.html):** five AI papers everyone quotes, and five on what your watch knows about your heart and sleep. Free, no sign-up.
 
 ## Read the colors
 
@@ -80,7 +82,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -e .
 | `marrow digest <link> --file page.txt` | Use saved text, for paywalled pages (`-` reads stdin) |
 | `marrow read <link>` | Show the clean text only |
 | `marrow sync` | Bring in digests made on your phone |
-| `marrow build` | Write everything as a static site in `site/`. `--public` leaves your library out. |
+| `marrow build` | Write everything as a static site in `site/`. `--public` builds the public paper library instead of yours. |
 
 `MARROW_MODEL` picks the model (default `opus`). `MARROW_HOME` moves the library (default `~/.marrow`).
 
@@ -130,3 +132,12 @@ flowchart LR
 ```bash
 .venv/bin/pip install -e ".[dev]" && .venv/bin/pytest
 ```
+
+To add a paper to the public library, write its digest into the shelf, read it against the original, then draw its share pictures (needs Chrome):
+
+```bash
+MARROW_HOME=marrow/shelf .venv/bin/marrow digest <link>
+.venv/bin/python tools/pictures.py
+```
+
+Tests refuse a shelf paper with an unverified quote, an unknown number, or a missing picture.

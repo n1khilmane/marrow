@@ -1,0 +1,247 @@
+{
+  "headline": "Game characters with a searchable diary acted more like believable people",
+  "gist": "The authors filled a small video-game town with 25 characters run by ChatGPT, each with a diary it could search, draw lessons from and plan with. In interviews, people found characters with all three abilities more believable than versions with some removed, though they still forgot things and made up details.",
+  "gist_mark": "characters with all three abilities more believable",
+  "claim": "The authors want you to believe that a language model alone is not enough for lifelike characters. It also needs a system for remembering, reflecting and planning, and that system could power games, role-play practice and early design tests.",
+  "stake": "Joon Sung Park and five co-authors built the system and tested it themselves. They thank Stanford's Human-Centered AI Institute, Google Research, OpenAI and others for funding, and Park had a Microsoft Research PhD fellowship. This is an arXiv preprint, and the text does not say it was peer reviewed.",
+  "verdict": {
+    "call": "read",
+    "why": "The digest covers the main idea, but the characters' conversations and odd mistakes are fun and easy to follow in the original, especially for anyone curious about games or AI agents.",
+    "sections": [
+      "3. Generative Agent Behavior and Interaction",
+      "4. Generative Agent Architecture",
+      "7.2. Boundaries and Errors"
+    ]
+  },
+  "points": [
+    {
+      "point": "Characters with memory, reflection and planning were judged the most believable.",
+      "mark": "memory, reflection and planning",
+      "detail": "100 people ranked interview answers from five versions. On a rating built from those rankings, where higher means it won more often, the full version got 29.89 and the version with no memory, plans or reflections got 21.21.",
+      "quote": "Performance degraded with the removal of each component in the ablation conditions",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Each character looks up a few useful memories instead of rereading its whole life.",
+      "mark": "looks up a few useful memories",
+      "detail": "Memories score higher if they were used recently, matter a lot, or fit the current situation. The authors say the full record can distract the model and does not fit in what it can read at once.",
+      "quote": "The top-ranked memories that fit within the language model’s context window are included in the prompt.",
+      "strength": "argued",
+      "checked": true
+    },
+    {
+      "point": "News and a party spread through the town without the authors scripting each step.",
+      "mark": "spread through the town without the authors scripting",
+      "detail": "Over two game days, the number who knew of Isabella's party rose from one to thirteen of the 25. Five of the twelve invited characters turned up.",
+      "quote": "On Valentine’s Day, five out of the twelve invited agents showed up at Hobbs cafe to join the party.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Pausing to draw lessons from memories helps characters understand each other.",
+      "mark": "draw lessons from memories",
+      "detail": "Without reflection, Maria said she did not know what Wolfgang would like for his birthday. With it, she suggested something about mathematical music composition.",
+      "quote": "Reflection was an advantage for generative agents when making decisions that required a deeper synthesis of their experiences.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The characters still forgot things, added false details and were too agreeable.",
+      "mark": "forgot things, added false details",
+      "detail": "One said a neighbour wrote a famous 18th-century economics book, because he shared the author's name. Isabella rarely refused party ideas, even ones that did not suit her.",
+      "quote": "At times, the agents hallucinated embellishments to their knowledge.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The authors say these characters should never replace real people in research or design.",
+      "mark": "should never replace real people",
+      "detail": "They suggest using them for early ideas, or for tests that would be hard or risky with real people. They also warn of emotional attachment, misinformation and tailored persuasion.",
+      "quote": "We suggest that generative agents should never be a substitute for real human input in studies and design processes.",
+      "strength": "argued",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "loop",
+    "title": "Everything a character sees, thinks and plans feeds its next move",
+    "unit": "",
+    "sides": [],
+    "items": [
+      {
+        "label": "Notice",
+        "note": "Isabella sees that her breakfast is burning",
+        "value": null,
+        "key": false,
+        "doodle": "eye",
+        "side": ""
+      },
+      {
+        "label": "Write it down",
+        "note": "The event goes into a diary in plain sentences",
+        "value": null,
+        "key": false,
+        "doodle": "book",
+        "side": ""
+      },
+      {
+        "label": "Pick useful memories",
+        "note": "Recent, important and fitting ones come up first",
+        "value": null,
+        "key": true,
+        "doodle": "queue",
+        "side": ""
+      },
+      {
+        "label": "Reflect",
+        "note": "Two or three times a day, it draws bigger lessons and saves them",
+        "value": null,
+        "key": true,
+        "doodle": "brain",
+        "side": ""
+      },
+      {
+        "label": "Plan",
+        "note": "A rough day is split into small chunks, and changed if needed",
+        "value": null,
+        "key": false,
+        "doodle": "clock",
+        "side": ""
+      },
+      {
+        "label": "Act or chat",
+        "note": "What it does becomes something new to notice",
+        "value": null,
+        "key": false,
+        "doodle": "chat",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "The town ran for only two game days with 25 characters and one language model, so longer runs or other models could behave differently.",
+    "The human comparison was weak by the authors' own account: crowd workers playing a role, not experts. Being ranked above them does not mean the characters match real people.",
+    "Judges rated how believable interview answers seemed. That does not show the characters predict what real people would do.",
+    "The party was not fully spontaneous. The authors gave Isabella the plan and Maria her crush on Klaus, and the town was run without a comparison version lacking memory or planning."
+  ],
+  "use": [
+    "When an AI character or assistant claims to remember something, check the details. Here, true memories often came with invented extras.",
+    "If you build an AI helper with a long history, try choosing memories by how recent, important and relevant they are, rather than summarising everything.",
+    "Treat simulated people as a way to rehearse or sketch ideas, then check with real people."
+  ],
+  "jargon": [
+    {
+      "term": "Generative agents",
+      "plain": "Computer characters that use a language model to decide what to do and say."
+    },
+    {
+      "term": "Large language model",
+      "plain": "A program trained on huge amounts of text that writes replies. ChatGPT is the one used here."
+    },
+    {
+      "term": "Memory stream",
+      "plain": "A character's running diary of what it saw, did, planned and concluded."
+    },
+    {
+      "term": "Reflection",
+      "plain": "A bigger conclusion drawn from many small memories, such as 'Klaus is dedicated to his research'."
+    },
+    {
+      "term": "Ablation",
+      "plain": "Removing one part of a system to see how much worse it gets."
+    },
+    {
+      "term": "Emergent",
+      "plain": "Arising from many small interactions rather than being scripted in advance."
+    },
+    {
+      "term": "TrueSkill",
+      "plain": "A way to turn many rankings into one score, similar to chess ratings. Higher means it beat the others more often."
+    },
+    {
+      "term": "Hallucination",
+      "plain": "When a language model states something made up as if it were true."
+    }
+  ],
+  "recall": [
+    {
+      "question": "Why not just give the character its entire diary each time it has to act?",
+      "answer": "It would not fit in what the model can read at once, and the extra detail can distract it. The system picks memories that are recent, important and relevant."
+    },
+    {
+      "question": "What goes wrong if a character only decides what to do moment by moment?",
+      "answer": "Each choice can look sensible while the whole day does not. Without a plan, Klaus would eat lunch at 12 pm, 12:30 pm and 1 pm."
+    },
+    {
+      "question": "What does reflection add that plain memories do not?",
+      "answer": "It turns many small events into a wider conclusion. That lets Klaus choose Maria, who shares his interest in research, over the neighbour he merely sees most often."
+    }
+  ],
+  "connections": [
+    {
+      "id": "ai-chatbots-often-miss-facts-placed-in-the-middle-bce30edd",
+      "relation": "agrees",
+      "note": "Both warn that giving a model more text can hurt; this paper's answer is to pass on only the best-matching memories."
+    },
+    {
+      "id": "showing-a-big-ai-a-few-worked-examples-made-it-far-4f48477a",
+      "relation": "builds on",
+      "note": "This paper says step-by-step prompts suit the situation at hand but cannot carry a long past, so it adds memory around the model."
+    }
+  ],
+  "topic": "AI agents",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Ask an AI character what to do at noon: eat lunch. Ask at 12:30: lunch. At 1 pm: lunch again. It has no sense of its day.",
+        "doodle": "clock"
+      },
+      "idea": {
+        "text": "Give each character a diary. It looks up useful pages, writes down lessons and plans its day from them.",
+        "doodle": "book"
+      },
+      "test": {
+        "text": "100 people ranked interview answers from the full version, three cut-down versions and humans playing the roles.",
+        "doodle": "people"
+      },
+      "result": {
+        "text": "The full version was judged most believable: a rating of 29.89, against 21.21 with no diary, lessons or plans.",
+        "doodle": "trophy"
+      },
+      "catch": {
+        "text": "It covered just two game days and cost thousands of dollars. Nobody knows if the characters stay believable for longer.",
+        "doodle": "money"
+      }
+    },
+    "like": "Like a soap opera writer with a thick folder on each character. Before each scene, they pull out the few notes that matter, recall what drives the person, and check what was planned for the day.",
+    "unlike": "A soap writer steers everyone towards one plot, while here each character is run from its own notes and nobody writes the overall story.",
+    "guess": {
+      "question": "Real people also answered the interview questions while playing the characters. Where did judges rank their answers among the five versions?",
+      "options": [
+        "Fourth out of five",
+        "First, ahead of every AI version",
+        "Second, just behind the full AI version"
+      ],
+      "answer": 0,
+      "why": "Their rating was 22.95, and the gap to the bottom version was too small to be sure of. They were crowd workers rather than expert writers, and the authors meant them only as a basic yardstick."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "game-characters-with-a-searchable-diary-acted-more-a8edda7f",
+  "source": {
+    "url": "https://arxiv.org/abs/2304.03442",
+    "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+    "author": "Park, Joon Sung; O'Brien, Joseph C.; Cai, Carrie J. and 3 more",
+    "site": "arXiv preprint",
+    "date": "2023-04-07",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 16210,
+    "minutes": 70,
+    "asked": "https://arxiv.org/abs/2304.03442"
+  },
+  "made": "2026-12-26T00:27:06+00:00"
+}

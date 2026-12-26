@@ -1,0 +1,255 @@
+{
+  "headline": "Keeping steady sleep times predicted survival better than hours slept",
+  "gist": "More than 60,000 UK adults wore a motion-sensing wristband for a week, and researchers then checked who had died over the following years. People with steady sleep patterns were less likely to die, and steadiness predicted death better than hours slept, though this cannot prove cause.",
+  "gist_mark": "steadiness predicted death better than hours slept",
+  "claim": "The authors want sleep regularity treated as at least as important as sleep length in health advice. They suggest falling asleep and waking within a one-hour window each day.",
+  "stake": "Sleep researchers at Monash University, with colleagues in Boston and Manchester. The team says it developed the regularity score. Two authors co-direct Circadian Health Innovations and have had research money from Delos and Versalux; one of them also had funding from Beacon Lighting and consulted for Dyson. The text does not say who paid for this study or whether it was peer reviewed.",
+  "verdict": {
+    "call": "enough",
+    "why": "The main finding and its limits survive a summary; people who work on sleep or public health should still check the tables.",
+    "sections": [
+      "Table 2 (risk by sleep regularity)",
+      "Table 4 (regularity and duration together)",
+      "Discussion: the limitations paragraph"
+    ]
+  },
+  "points": [
+    {
+      "point": "People with steadier sleep had a lower risk of dying during the study.",
+      "mark": "steadier sleep had a lower risk of dying",
+      "detail": "The four steadier fifths had a 20%–48% lower risk than the least steady fifth. That range mixes lightly and heavily adjusted results. After the fuller adjustment, the steadiest fifth had 0.70 times the risk of the least steady.",
+      "quote": "Participants in the top four quintiles (SRI 71.6–98.5) had a 20%–48% lower risk of all-cause mortality compared to those with SRI scores in the bottom quintile (SRI < 71.6).",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Regularity predicted deaths better than sleep length did.",
+      "mark": "predicted deaths better than sleep length",
+      "detail": "Regularity-only models fitted the deaths better than length-only models. Adding sleep length to a regularity model did not clearly improve the overall fit (p = .20 with full adjustment).",
+      "quote": "sleep regularity models provided a better fit to all-cause mortality data than equivalent sleep duration models",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Sleep length still mattered, especially for heart and metabolic deaths.",
+      "mark": "Sleep length still mattered",
+      "detail": "With both measures in the fully adjusted model, regularity no longer clearly predicted heart and metabolic deaths, while longer sleep still did. For cancer deaths it was the reverse: regularity was linked and length was not.",
+      "quote": "In the fully adjusted model, sleep regularity remained a significant predictor of cancer and other-cause mortality risk, but not cardiometabolic mortality, after addition of sleep duration.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Steady sleepers kept bedtime and wake-up within about one hour on most days.",
+      "mark": "bedtime and wake-up within about one hour",
+      "detail": "The least steady fifth had windows of about three hours. Naps and broken nights also lower the score, so bedtime is only part of it.",
+      "quote": "people with the top 20% of SRI scores went to sleep and awoke within approximately 1-hour windows on the majority of their study days",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The authors think irregular sleep harms health by upsetting the body clock.",
+      "mark": "upsetting the body clock",
+      "detail": "They point to other work, including animal studies where disrupted body clocks led to early death. This study did not measure body clocks directly.",
+      "quote": "We propose that these findings emerge because sleep regularity is a more direct proxy for circadian disruption",
+      "strength": "argued",
+      "checked": true
+    },
+    {
+      "point": "The study cannot say whether irregular sleep causes early death or just signals it.",
+      "mark": "cannot say whether irregular sleep causes early death",
+      "detail": "Nobody was asked to change their sleep. The link held after accounting for known illnesses and mood, but the authors still call it a correlation.",
+      "quote": "Sleep regularity may be both a cause and marker of premature mortality risk.",
+      "strength": "argued",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "versus",
+    "title": "The steadiest and least steady sleepers differed far more in timing than in hours",
+    "unit": "",
+    "sides": [
+      "Steadiest fifth",
+      "Least steady fifth"
+    ],
+    "items": [
+      {
+        "label": "1-hour window",
+        "note": "Fell asleep and woke within about this span on most days",
+        "value": null,
+        "key": true,
+        "doodle": "clock",
+        "side": "a"
+      },
+      {
+        "label": "Average score 90.20",
+        "note": "100 means every day matches the one before",
+        "value": null,
+        "key": false,
+        "doodle": "yes",
+        "side": "a"
+      },
+      {
+        "label": "7.07 hours a night",
+        "note": "Average sleep length",
+        "value": null,
+        "key": false,
+        "doodle": "house",
+        "side": "a"
+      },
+      {
+        "label": "288 deaths",
+        "note": "Raw count, before accounting for age or lifestyle",
+        "value": null,
+        "key": false,
+        "doodle": "heart",
+        "side": "a"
+      },
+      {
+        "label": "3-hour window",
+        "note": "Fell asleep and woke within about this span",
+        "value": null,
+        "key": true,
+        "doodle": "clock",
+        "side": "b"
+      },
+      {
+        "label": "Average score 62.03",
+        "note": "0 means a random pattern",
+        "value": null,
+        "key": false,
+        "doodle": "no",
+        "side": "b"
+      },
+      {
+        "label": "6.25 hours a night",
+        "note": "Average sleep length",
+        "value": null,
+        "key": false,
+        "doodle": "house",
+        "side": "b"
+      },
+      {
+        "label": "565 deaths",
+        "note": "Raw count from a group of about the same size",
+        "value": null,
+        "key": false,
+        "doodle": "heart",
+        "side": "b"
+      }
+    ]
+  },
+  "doubts": [
+    "This is a link, not proof of cause. Illness can also disturb sleep; the authors adjusted for known conditions, but undiagnosed illness could still play a part.",
+    "Sleep was recorded for only one week per person, and the band inferred sleep from movement. Lifestyle details were collected years earlier and may have changed.",
+    "The group was older (average age 62.8) and 97.2% white, so the result may not carry over to younger or more diverse people.",
+    "The authors developed the regularity score they tested, and two of them co-direct a company called Circadian Health Innovations. Independent checks would help."
+  ],
+  "use": [
+    "If your sleep times drift, try falling asleep and waking within the same one-hour window each day. The authors suggest this, but did not test whether it extends life.",
+    "Do not trade away sleep length for regularity: longer sleep was still linked to fewer heart and metabolic deaths.",
+    "When a headline says '48% lower risk', check what was accounted for. Here the biggest figure adjusts only for age, sex and ethnicity."
+  ],
+  "jargon": [
+    {
+      "term": "Sleep Regularity Index (SRI)",
+      "plain": "A score for how well your sleep and wake times match from one day to the next. 100 is a perfect match, 0 is random."
+    },
+    {
+      "term": "accelerometer",
+      "plain": "A motion sensor, here worn on the wrist. Long stillness is used to estimate sleep."
+    },
+    {
+      "term": "all-cause mortality",
+      "plain": "Death from any cause."
+    },
+    {
+      "term": "cardiometabolic",
+      "plain": "To do with the heart, blood vessels and how the body handles energy, such as heart disease or diabetes."
+    },
+    {
+      "term": "quintile",
+      "plain": "One of five equal-sized groups, made by lining people up from lowest to highest score."
+    },
+    {
+      "term": "hazard ratio (HR)",
+      "plain": "One group's risk over time compared with another's. Below 1 means lower risk; 0.70 means 0.70 times the risk."
+    },
+    {
+      "term": "circadian disruption",
+      "plain": "When the body's inner 24-hour clock is thrown out of step, for example by light or meals at odd times."
+    },
+    {
+      "term": "fully adjusted model",
+      "plain": "A calculation that tries to cancel out other differences between people, such as age, income, smoking and exercise."
+    }
+  ],
+  "recall": [
+    {
+      "question": "Could someone who sleeps the same number of hours every night still get a low regularity score? Why?",
+      "answer": "Yes. The score checks whether you are asleep or awake at the same clock times each day, so shifting those hours around lowers it."
+    },
+    {
+      "question": "Why can't this study prove that fixing your bedtime will help you live longer?",
+      "answer": "It only watched people and did not change anyone's sleep. Irregular sleep could be a sign of poor health as well as a cause."
+    },
+    {
+      "question": "For which type of death did sleep length hold up better than regularity when both were considered?",
+      "answer": "Heart and metabolic deaths. In the fully adjusted model with both measures, longer sleep still predicted lower risk but regularity no longer clearly did."
+    }
+  ],
+  "connections": [],
+  "topic": "Sleep",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Two people sleep equally long. One keeps steady times, the other drifts by hours. Does that difference matter for survival?",
+        "doodle": "house"
+      },
+      "idea": {
+        "text": "Lay each day over the next and check: asleep or awake at the same clock time? More matches, higher score.",
+        "doodle": "clock"
+      },
+      "test": {
+        "text": "Over 60,000 people wore a wristband for a week. Death records up to 7.8 years later pitted steadiness against hours slept.",
+        "doodle": "people"
+      },
+      "result": {
+        "text": "Steadier groups had 20%–48% lower risk of death than the least steady fifth, and steadiness out-predicted hours.",
+        "doodle": "scales"
+      },
+      "catch": {
+        "text": "Nobody's sleep was changed. Irregular sleep may cause early death, or may just be a sign of poor health.",
+        "doodle": "flask"
+      }
+    },
+    "like": "Like laying Monday's school timetable over Tuesday's and counting the boxes that match. The number of lessons doesn't matter, only whether they fall in the same slots.",
+    "unlike": "A timetable is planned, but a sleep score also drops for things you don't choose, such as waking up in the night.",
+    "guess": {
+      "question": "After accounting for lifestyle, how did the longest-sleeping fifth compare with the shortest-sleeping fifth for risk of death?",
+      "options": [
+        "About the same risk",
+        "Lower risk",
+        "Higher risk"
+      ],
+      "answer": 1,
+      "why": "Too much sleep is often linked to early death, but 'longest' here meant only over 7.56 hours. Earlier studies that found harm tended to use more extreme cut-offs, such as over 9 hours."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "keeping-steady-sleep-times-predicted-survival-bett-4964c7a4",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/",
+    "title": "Sleep regularity is a stronger predictor of mortality risk than sleep duration: A prospective cohort study",
+    "author": "Daniel P Windred; Angus C Burns; Jacqueline M Lane and 4 more",
+    "site": "Sleep",
+    "date": "2023-09-21",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 7730,
+    "minutes": 34,
+    "asked": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/"
+  },
+  "made": "2026-12-26T00:24:15+00:00"
+}

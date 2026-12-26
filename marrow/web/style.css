@@ -57,6 +57,9 @@ form .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}form input[type=ur
 .strip{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.strip li{grid-column:span 2;margin:0;padding:18px 20px 16px}.strip li:nth-child(n+4){grid-column:span 3}
 .strip .doodle{width:76px;height:76px;margin-bottom:8px}.strip h3{font-size:25px;margin-bottom:4px}.strip p{margin:0}.like{margin-top:34px}.like .lead{margin:6px 0 10px}.catch h3{color:var(--orange)}
 .options{display:flex;flex-wrap:wrap;gap:12px}.options button{font-size:20px;text-align:left;max-width:100%}.options button:disabled{cursor:default}.options .right{opacity:1;color:var(--green);border-color:var(--green);background:#fff}.options .picked{border-width:3.5px;opacity:1}.options .picked:not(.right){text-decoration:line-through}.verdictline{font:24px var(--hand);margin:14px 0 0}.verdictline:empty,.played summary{display:none}
+/* Public paper library */
+.shelf a{display:grid;grid-template-columns:76px 1fr;gap:4px 26px;align-items:start}.shelf .doodle{width:76px;height:76px;margin-top:6px}.next{border-top:1.5px dashed var(--line);padding-top:20px;margin-top:26px}.next p{color:var(--ink);margin:0 0 8px}.next .lead{font-size:26px}
+@media(max-width:560px){.shelf a{grid-template-columns:48px 1fr;gap:4px 16px}.shelf .doodle{width:48px;height:48px}}
 /* Marker colours carry meaning: green solid, orange think twice, red don't trust yet, lilac look here */
 .tag.shown,.chip.enough{color:var(--green)}.tag.argued{color:var(--orange)}.tag.asserted,.receipt.bad summary,.warn{color:var(--red)}
 .chip.enough{border-color:currentColor}.verdict.enough:not(.drawn){border-color:var(--green)}.verdict.enough .outline{stroke:var(--green);stroke-width:2.8}.verdict.enough b{color:var(--green)}

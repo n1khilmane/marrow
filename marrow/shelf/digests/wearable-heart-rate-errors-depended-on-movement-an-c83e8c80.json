@@ -1,0 +1,250 @@
+{
+  "headline": "Wearable heart-rate errors depended on movement and brand more than skin tone",
+  "gist": "Researchers had 53 people with a full range of skin tones wear six heart-rate gadgets alongside a medical heart monitor. They found no clear overall accuracy gap between skin tones, but errors were about 30% higher during activity than at rest and varied a lot by device.",
+  "gist_mark": "no clear overall accuracy gap between skin tones",
+  "claim": "The authors want researchers, doctors and consumers to stop treating all wearable heart-rate readings as equally reliable. They say the device and what the wearer is doing should be taken into account, while skin tone made no significant overall difference in their test.",
+  "stake": "The study was approved by Duke University's review board, and lead author Brinnae Bent was funded by the Duke FORGE Fellowship. The authors declare no competing interests. It appeared in NPJ Digital Medicine, but the text does not say whether it was peer reviewed.",
+  "verdict": {
+    "call": "enough",
+    "why": "The main findings survive a summary; anyone choosing a device for a study should still open the device-by-device figures.",
+    "sections": [
+      "Fig. 3 (error by device)",
+      "Fig. 2 (error by skin tone)",
+      "Wearables accuracy during rhythmic activity"
+    ]
+  },
+  "points": [
+    {
+      "point": "Skin tone made no significant overall difference to heart-rate accuracy.",
+      "mark": "no significant overall difference",
+      "detail": "The 53 people were spread roughly evenly over a six-step skin tone scale. The effect of skin tone did vary by device, which the authors traced to one model, the Biovotion Everion.",
+      "quote": "Overall, we did not find statistically significant differences in HR or HRV accuracy across skin tones.",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Errors were about 30% higher during activity than at rest.",
+      "mark": "30% higher during activity",
+      "detail": "The activity was a five-minute treadmill walk, compared with sitting still. Error means how many beats per minute the gadget was off from a medical heart monitor.",
+      "quote": "absolute error during activity was, on average, 30% higher than during rest",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Which device you wear matters: the Apple Watch 4 was far closer than the others.",
+      "mark": "Apple Watch 4 was far closer",
+      "detail": "While walking it was off by 4.6 beats per minute on average, against 13.8 for the Xiaomi Miband 3 and 19.8 for the Biovotion Everion.",
+      "quote": "During physical activity among consumer-grade devices, the Xiaomi Miband 3 had the highest MAE and the Apple Watch 4 had the lowest MAE (13.8 bpm and 4.6 bpm, respectively).",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Shop-bought wearables beat the two models made for researchers.",
+      "mark": "Shop-bought wearables beat",
+      "detail": "At rest, consumer devices were off by 7.2 beats per minute on average and research devices by 13.9. The authors note that the Apple Watch and the Biovotion drove most of this gap.",
+      "quote": "the measurements from the research-grade wearables were less accurate than measurements from the consumer-grade wearables",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Walking tended to push readings too high, while typing pushed them too low.",
+      "mark": "Walking tended to push readings too high",
+      "detail": "One suspected reason for errors is that the sensor mistakes a steady body movement for the pulse. The study measured the errors but did not prove that cause.",
+      "quote": "walking tended to cause reported HR to be higher than true HR, whereas typing caused the reported HR to be lower than the true HR",
+      "strength": "shown",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "bars",
+    "title": "Average error grew with walking, but barely for the Apple Watch",
+    "unit": "beats per minute",
+    "sides": [],
+    "items": [
+      {
+        "label": "Apple Watch, rest",
+        "note": "Smallest error of the six devices",
+        "value": 4.4,
+        "key": true,
+        "doodle": "clock",
+        "side": ""
+      },
+      {
+        "label": "Apple Watch, walking",
+        "note": "Almost unchanged by movement",
+        "value": 4.6,
+        "key": true,
+        "doodle": "trophy",
+        "side": ""
+      },
+      {
+        "label": "Xiaomi Miband, rest",
+        "note": "Largest error among consumer devices",
+        "value": 10.2,
+        "key": false,
+        "doodle": "person",
+        "side": ""
+      },
+      {
+        "label": "Xiaomi Miband, walking",
+        "note": "Still the largest among consumer devices",
+        "value": 13.8,
+        "key": false,
+        "doodle": "globe",
+        "side": ""
+      },
+      {
+        "label": "Empatica E4, rest",
+        "note": "The better of the two research devices",
+        "value": 11.3,
+        "key": false,
+        "doodle": "flask",
+        "side": ""
+      },
+      {
+        "label": "Empatica E4, walking",
+        "note": "Research device worn on the wrist",
+        "value": 12.8,
+        "key": false,
+        "doodle": "gear",
+        "side": ""
+      },
+      {
+        "label": "Biovotion, rest",
+        "note": "Research device worn on the upper arm",
+        "value": 16.5,
+        "key": false,
+        "doodle": "heart",
+        "side": ""
+      },
+      {
+        "label": "Biovotion, walking",
+        "note": "Largest error of all",
+        "value": 19.8,
+        "key": false,
+        "doodle": "flag",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "Each skin tone group had only about 7 to 10 people. Finding no significant difference is not proof that none exists, and smaller gaps could be missed.",
+    "Skin tone did interact with device, and during activity the largest directional errors fell in the two darkest groups for every device but the Xiaomi. That sits awkwardly with a simple 'skin tone doesn't matter'.",
+    "Participants were aged 18 to 54, averaging 25.6, and the exercise was a five-minute walk. The results may not carry over to older people, patients or hard workouts.",
+    "The paper defines error as true rate minus gadget rate, yet reads positive values as the gadget being too high. Those do not match, so treat the 'too high' and 'too low' claims with care."
+  ],
+  "use": [
+    "Trust a wrist reading more when you are sitting still or holding a steady effort than when your activity has just changed.",
+    "If you use heart rate to stay under an exercise limit, remember the number can be well off while you move; ask about another way to measure if precision matters.",
+    "When comparing wearable studies, check which device was used and what people were doing before combining the results."
+  ],
+  "jargon": [
+    {
+      "term": "photoplethysmography (PPG)",
+      "plain": "Shining light into the skin and reading the changes as blood pulses past, to work out heart rate."
+    },
+    {
+      "term": "electrocardiogram (ECG)",
+      "plain": "A medical recording of the heart's electrical activity, used here as the true answer."
+    },
+    {
+      "term": "mean absolute error (MAE)",
+      "plain": "How far off the readings were on average, ignoring whether they were too high or too low."
+    },
+    {
+      "term": "mean directional error (MDE)",
+      "plain": "The average error that keeps track of whether readings ran too high or too low."
+    },
+    {
+      "term": "signal crossover",
+      "plain": "When a sensor mistakes a steady movement, such as footsteps, for the heartbeat."
+    },
+    {
+      "term": "Fitzpatrick (FP) skin tone scale",
+      "plain": "A standard six-step scale of skin colour, from lightest (1) to darkest (6)."
+    },
+    {
+      "term": "heart rate variability (HRV)",
+      "plain": "How much the timing between heartbeats changes, used as a clue to how the body's automatic nerves work."
+    },
+    {
+      "term": "missingness",
+      "plain": "The share of expected readings that a device failed to report."
+    }
+  ],
+  "recall": [
+    {
+      "question": "Why did researchers suspect wearables might work less well on darker skin, and what did this study find?",
+      "answer": "Darker skin has more melanin, which absorbs more of the green light the sensors use. This study found no significant overall difference in accuracy, though the effect varied by device."
+    },
+    {
+      "question": "Why might a steady walk confuse an optical heart-rate sensor?",
+      "answer": "The sensor may lock on to the regular rhythm of the movement and count that instead of the pulse. This is called signal crossover."
+    },
+    {
+      "question": "Why should you not treat heart-rate numbers from two different wearables as equally reliable?",
+      "answer": "Error varied widely by device and by activity. While walking, the Apple Watch 4 was off by 4.6 beats per minute on average and the Biovotion Everion by 19.8."
+    }
+  ],
+  "connections": [
+    {
+      "id": "six-sleep-trackers-could-tell-sleep-from-wake-but-4ba33c66",
+      "relation": "agrees",
+      "note": "Both tested six wearables against medical-grade sensors and found accuracy depends on what is being measured; this one looks at heart rate during rest and movement instead of sleep."
+    }
+  ],
+  "topic": "Wearables",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Your watch says 120 on a walk. Is it right, and is it as right for someone with darker skin? Nobody had tested this fully.",
+        "doodle": "clock"
+      },
+      "idea": {
+        "text": "Test people from the lightest to the darkest skin, sitting, walking, typing and breathing deeply.",
+        "doodle": "people"
+      },
+      "test": {
+        "text": "53 people wore six gadgets over three rounds, each checked against a medical heart monitor stuck to the body.",
+        "doodle": "heart"
+      },
+      "result": {
+        "text": "No significant overall skin tone gap. But error was 30% higher in activity than at rest, and devices differed a lot.",
+        "doodle": "scales"
+      },
+      "catch": {
+        "text": "Groups were small, about 7 to 10 people per skin tone, and mostly young. Smaller gaps could have slipped by.",
+        "doodle": "eye"
+      }
+    },
+    "like": "Like counting a friend's soft claps through a wall while someone next door hammers at a steady beat. In a quiet house you count well, but once the hammering starts you may count the hammer instead.",
+    "unlike": "A wearable reads light bouncing back from the skin, not sound, and the study did not prove this mix-up caused the errors it saw.",
+    "guess": {
+      "question": "At rest, how did the two devices made for researchers compare with the four sold to ordinary shoppers?",
+      "options": [
+        "The research devices were clearly more accurate",
+        "The two groups were about equally accurate",
+        "The research devices were clearly less accurate"
+      ],
+      "answer": 2,
+      "why": "They were off by 13.9 beats per minute on average, against 7.2 for the consumer ones. Much of the gap came from one strong consumer device, the Apple Watch, and one weak research device, the Biovotion."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "wearable-heart-rate-errors-depended-on-movement-an-c83e8c80",
+  "source": {
+    "url": "https://www.nature.com/articles/s41746-020-0226-6",
+    "title": "Investigating sources of inaccuracy in wearable optical heart rate sensors",
+    "author": "Brinnae Bent; Benjamin A Goldstein; Warren A Kibbe and 1 more",
+    "site": "NPJ Digital Medicine",
+    "date": "2020-02-10",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 6850,
+    "minutes": 30,
+    "asked": "https://www.nature.com/articles/s41746-020-0226-6"
+  },
+  "made": "2026-12-26T00:27:51+00:00"
+}
