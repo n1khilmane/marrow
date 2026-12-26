@@ -1,0 +1,245 @@
+{
+  "headline": "Showing a big AI a few worked examples made it far better at maths problems",
+  "gist": "The authors put a few solved problems, with each step written out, in front of a question they gave a language model. Very large models then wrote out their own steps and got many more multi-step problems right, with no extra training.",
+  "gist_mark": "got many more multi-step problems right",
+  "claim": "Large language models can do more multi-step reasoning than ordinary tests suggest. The authors say you can bring it out by including a few examples that show the steps before the answer.",
+  "stake": "Jason Wei, Xuezhi Wang, Dale Schuurmans and six others; the text gives no employer or funder. They used models that are not public, and thank people for feedback. It is listed as an arXiv preprint; a checklist mentions NeurIPS chairs and a \"camera-ready\" version, but the text never plainly says it was peer reviewed.",
+  "verdict": {
+    "call": "enough",
+    "why": "The idea is simple and survives a summary; people who write prompts or test AI models should still look at the example prompts and the error analysis.",
+    "sections": [
+      "Section 3.3 Ablation Study",
+      "Appendix D.2 Incorrect Chain of Thought Analysis",
+      "Appendix G Full Prompts"
+    ]
+  },
+  "points": [
+    {
+      "point": "Worked examples more than doubled the biggest models' scores on hard maths word problems.",
+      "mark": "more than doubled the biggest models' scores",
+      "detail": "On GSM8K, a set of 1,319 maths word problems, the largest PaLM model went from 17.9% to 56.9% correct. The earlier best, from a model specially trained for the task, was 55%.",
+      "quote": "performance more than doubled for the largest GPT and PaLM models",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The trick only pays off in very large models, and often makes small ones worse.",
+      "mark": "often makes small ones worse",
+      "detail": "The smallest GPT model fell from 2.2% to 0.5% on GSM8K. The authors say small models wrote steps that read smoothly but made no sense.",
+      "quote": "chain of thought actually hurts performance for most models smaller than 10B parameters",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The gain seems to come from written steps before the answer, not just from longer output.",
+      "mark": "come from written steps before the answer",
+      "detail": "On GSM8K, the LaMDA model scored 14.3% with steps first. It scored 6.4% when it wrote only dots and 6.1% when the steps came after the answer, against 6.5% with no steps.",
+      "quote": "This variant performs about the same as the baseline, which suggests that variable computation by itself is not the reason for the success of chain-of-thought prompting",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Different people's worked examples all helped, though by different amounts.",
+      "mark": "all helped, though by different amounts",
+      "detail": "Three co-authors wrote their own versions, and all beat plain examples. But on a coin-flip puzzle the scores ran from 99.6% to 71.4% depending on the writer, against about 50% without steps.",
+      "quote": "all sets of chain of thought prompts outperform the standard baseline by a large margin",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Steps let big models handle puzzles longer than the examples they were shown.",
+      "mark": "handle puzzles longer than the examples",
+      "detail": "The model saw how to join the last letters of two-word names, then got four-word names. The largest PaLM went from 0.0% to 63.0%, still below its 99.4% on two-word names.",
+      "quote": "chain-of-thought prompting facilitates length generalization beyond seen chains of thought for language models of sufficient scale",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Neat-looking steps can still be wrong, and may not prove the model is reasoning.",
+      "mark": "Neat-looking steps can still be wrong",
+      "detail": "In 50 wrong LaMDA answers, 54% had major errors in understanding or logic. The authors leave open whether the model is really \"reasoning\".",
+      "quote": "there is no guarantee of correct reasoning paths, which can lead to both correct and incorrect answers",
+      "strength": "shown",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "versus",
+    "title": "One ping pong question: straight to a sum, or step by step",
+    "unit": "",
+    "sides": [
+      "Equation only",
+      "Steps in words"
+    ],
+    "items": [
+      {
+        "label": "Reads the question",
+        "note": "4 points in the first half, then 25% more in the second. What is the total?",
+        "value": null,
+        "key": false,
+        "doodle": "document",
+        "side": "a"
+      },
+      {
+        "label": "Jumps to one sum",
+        "note": "Writes 4 + 20 * 0.25, mixing up minutes and points",
+        "value": null,
+        "key": false,
+        "doodle": "gear",
+        "side": "a"
+      },
+      {
+        "label": "Answers 6",
+        "note": "Wrong",
+        "value": null,
+        "key": true,
+        "doodle": "no",
+        "side": "a"
+      },
+      {
+        "label": "Reads the question",
+        "note": "The same words, but its examples showed written steps",
+        "value": null,
+        "key": false,
+        "doodle": "book",
+        "side": "b"
+      },
+      {
+        "label": "Works out each part",
+        "note": "25% more than 4 is 5, so he scored 5 in the second half",
+        "value": null,
+        "key": false,
+        "doodle": "chat",
+        "side": "b"
+      },
+      {
+        "label": "Answers 9",
+        "note": "Right: it adds the two halves together",
+        "value": null,
+        "key": true,
+        "doodle": "yes",
+        "side": "b"
+      }
+    ]
+  },
+  "doubts": [
+    "The \"about 100 billion parameters\" cut-off is loose. PaLM's 62-billion version already rose from 9.6% to 29.9% on GSM8K, and the authors note that size is mixed up with other factors, such as training effort.",
+    "It does not always help. LaMDA fell from 25.5% to 20.6% on multiple-choice algebra, and GPT-3 did not gain on two commonsense tests.",
+    "The check on whether the steps made sense was small and done by hand: 50 right and 50 wrong answers, from one model on one maths set. The paper also disagrees with itself on whether one or two of the right answers were lucky.",
+    "The key test of why it works, using dots or late steps, is reported for LaMDA only. The top scores come from PaLM, which was not public, so outsiders could not easily repeat them."
+  ],
+  "use": [
+    "For a multi-step question, give the AI a few similar solved examples with the steps written before the answer.",
+    "Check the steps as well as the answer, above all for yes/no or multiple-choice questions, where a lucky guess is more likely.",
+    "Use a calculator for the sums. Adding one raised scores on most of the maths tests."
+  ],
+  "jargon": [
+    {
+      "term": "Chain of thought",
+      "plain": "The in-between steps, written in ordinary words, that lead to a final answer."
+    },
+    {
+      "term": "Prompting",
+      "plain": "Steering a model by what you type in, without changing the model itself."
+    },
+    {
+      "term": "Exemplars",
+      "plain": "The sample questions and answers placed before the real question."
+    },
+    {
+      "term": "Finetuning",
+      "plain": "Giving a finished model extra training on many examples of one task."
+    },
+    {
+      "term": "Parameters",
+      "plain": "The adjustable numbers inside a model. The count is a rough measure of its size; 540B means 540 billion."
+    },
+    {
+      "term": "GSM8K",
+      "plain": "A set of maths word problems that take several steps. The score is the share answered correctly."
+    },
+    {
+      "term": "Ablation study",
+      "plain": "Removing or swapping one part of a method at a time to see which part does the work."
+    },
+    {
+      "term": "Emergent ability",
+      "plain": "A skill that shows up in large models and could not be predicted from how small ones perform."
+    }
+  ],
+  "recall": [
+    {
+      "question": "What is different about the examples in chain-of-thought prompting, compared with ordinary examples?",
+      "answer": "Each one shows the steps in words before the answer, not just the question and answer. The model itself is not retrained."
+    },
+    {
+      "question": "How did the authors test whether the order of steps and answer matters?",
+      "answer": "They had the model give the answer first and the steps afterwards. The gain vanished, which suggests the model uses the steps to reach its answer."
+    },
+    {
+      "question": "When do the authors expect the method to help most?",
+      "answer": "When the task is hard and has several steps, the model is large, and making models bigger has not helped much by itself."
+    }
+  ],
+  "connections": [
+    {
+      "id": "an-ai-got-good-at-hard-maths-by-being-told-only-ri-30b35308",
+      "relation": "agrees",
+      "note": "Both link writing out longer working to better maths scores, but here a few worked examples in the prompt bring it out with no training, while DeepSeek trained its model with rewards."
+    }
+  ],
+  "topic": "AI reasoning",
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Ask a big AI a school maths problem with several steps, and it often blurts out a wrong answer.",
+        "doodle": "robot"
+      },
+      "idea": {
+        "text": "Before asking, show it eight solved problems with the working written out, like pages from a neat pupil's notebook.",
+        "doodle": "book"
+      },
+      "test": {
+        "text": "They gave five families of AI models maths, commonsense and letter puzzles, with and without the written steps.",
+        "doodle": "scales"
+      },
+      "result": {
+        "text": "On hard maths word problems, the largest PaLM model went from 17.9% to 56.9% correct.",
+        "doodle": "trophy"
+      },
+      "catch": {
+        "text": "Small models often got worse, and even big ones can write tidy steps that are wrong.",
+        "doodle": "bug"
+      }
+    },
+    "like": "Like a maths teacher who solves a few problems on the board, writing every line, before handing out the quiz. Pupils who copy that habit deal with one small piece at a time instead of guessing the total.",
+    "unlike": "Pupils may keep the habit after class, but the model is not changed by the examples, so they must be in the prompt each time.",
+    "guess": {
+      "question": "The authors had a model write a row of dots before its answer, instead of steps in words. How did it do on the maths problems?",
+      "options": [
+        "Roughly halfway between the two",
+        "About the same as with no steps",
+        "Nearly as well as with real steps"
+      ],
+      "answer": 1,
+      "why": "The dots gave the model extra room before answering but carried no content. The authors take this as a sign that putting the steps into words is what helps."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "showing-a-big-ai-a-few-worked-examples-made-it-far-4f48477a",
+  "source": {
+    "url": "https://arxiv.org/abs/2201.11903",
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "author": "Wei, Jason; Wang, Xuezhi; Schuurmans, Dale and 6 more",
+    "site": "arXiv preprint",
+    "date": "2022-01-28",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 21550,
+    "minutes": 94,
+    "asked": "https://arxiv.org/abs/2201.11903"
+  },
+  "made": "2026-12-26T00:24:57+00:00"
+}

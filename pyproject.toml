@@ -19,7 +19,7 @@ marrow = "marrow.cli:main"
 packages = ["marrow"]
 
 [tool.setuptools.package-data]
-marrow = ["web/*"]
+marrow = ["web/*", "shelf/digests/*", "shelf/pictures/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

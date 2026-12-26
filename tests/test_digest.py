@@ -24,6 +24,11 @@ def test_invented_number_is_caught(draft, text):
     assert any("72" in p for p in check.find_problems(draft, text))
 
 
+def test_numbers_grouped_with_spaces_match():
+    found = check.source_numbers("a cohort of 60\u2009977 people, > 60 000 in all, over 10 1234")
+    assert {"60977", "60000"} <= found and "101234" not in found
+
+
 def test_number_formats_match():
     assert check.numbers("1,200 and 4.50 and 007") == {"1200", "4.5", "7"}
 

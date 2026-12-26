@@ -53,10 +53,11 @@ def numbers(text: str) -> set[str]:
 
 
 def source_numbers(text: str) -> set[str]:
-    """Numbers in the article, reading both 1,234.5 and 1.234,5 styles."""
+    """Numbers in the article, reading the 1,234.5, 1.234,5 and 1 234 styles."""
     words = set(re.findall(r"[a-z]+", text.lower()))
     european = {_plain(r.replace(".", "").replace(",", ".")) for r in re.findall(r"\d[\d.]*(?:,\d+)?", _ascii_digits(text))}
-    return numbers(text) | european | {str(i) for i, word in enumerate(SMALL) if word in words}
+    spaced = {re.sub(r"\s", "", r) for r in re.findall(r"(?<![\d.,])\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?!\d)", _ascii_digits(text))}
+    return numbers(text) | european | spaced | {str(i) for i, word in enumerate(SMALL) if word in words}
 
 
 def show_number(value: float) -> str:

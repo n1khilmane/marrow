@@ -1,0 +1,228 @@
+{
+  "headline": "Unlabelled Apple Watch data taught an AI to spot age, sex and health clues",
+  "gist": "The authors trained a program on Apple Watch heart recordings from 141,207 people, with no medical labels, by having it learn which recordings came from the same person. A simple add-on could then estimate age, sex and many self-reported health conditions, though those answers came from surveys, not medical records.",
+  "gist_mark": "estimate age, sex and many self-reported health conditions",
+  "claim": "Unlabelled recordings from consumer watches can train a general-purpose model that already carries health information. The authors believe such models could cut the need for costly labelled medical data in future wearables.",
+  "stake": "The recordings come from the Apple Heart and Movement Study, which Apple sponsors and runs with the American Heart Association and Brigham and Women's Hospital. The text does not list the authors' employers, but they used Apple internal tools, and Apple would benefit if watch data proves useful for health. This is an arXiv preprint, and the text does not say it was peer reviewed.",
+  "topic": "Wearable health",
+  "verdict": {
+    "call": "enough",
+    "why": "The main ideas survive a summary; people who build health models or wearables should still open the original for the training recipe and full results.",
+    "sections": [
+      "5.1 PPG and ECG foundation models encode participants health information",
+      "5.2.1 Positive pair selection (with Table 2)",
+      "Appendix Table 9 (every condition and medication)"
+    ]
+  },
+  "points": [
+    {
+      "point": "Matching recordings from the same person taught the model far more than matching copies of one recording.",
+      "mark": "Matching recordings from the same person",
+      "detail": "With the light-based pulse signal, the average error in guessing age was 3.19 years using same-person pairs. It was 6.60 using the usual method, which pairs two altered copies of a single recording.",
+      "quote": "We observed that consistently for both PPG and ECG, pre-trained models with participant level positive pairs were significantly more predictive of downstream targets",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The pulse signal usually revealed more about health than basic facts plus heart rate did.",
+      "mark": "revealed more about health than basic facts",
+      "detail": "The score says how well a test ranks people with a condition above people without it; one is perfect. For diabetes it was 0.866, against 0.804 from age, sex, BMI, ethnicity and heart rate. Some gaps were tiny, and for cancer, thyroid disease and osteoporosis the basic facts did slightly better.",
+      "quote": "PPG embeddings almost always performed better than baseline features in predicting downstream conditions",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The passive light-based pulse signal beat the deliberate heart-electricity recording on most targets.",
+      "mark": "passive light-based pulse signal beat",
+      "detail": "Average age error was 3.19 years for the pulse signal and 6.33 for the electrical one. A smaller pulse dataset still won, so quantity alone does not explain it. Heart failure was an exception: the electrical signal scored 0.839 against 0.802.",
+      "quote": "We observed that PPG embeddings were more predictive of these targets, suggesting that periodically-collected background PPG signals may contain more information",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "A small model did about as well as larger ones, which could suit a watch.",
+      "mark": "small model did about as well",
+      "detail": "The chosen design had 3.3 million adjustable settings for the pulse signal, against 7.2 million and 16.9 million for two alternatives. They were compared on a rough stand-in score, not on health predictions, and running it on a watch was not tested.",
+      "quote": "1D-EfficientNet model yielded similar performance to these alternative encoders with significantly smaller number of parameters",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "The health labels came from people's own survey answers, which the authors call less than ideal.",
+      "mark": "came from people's own survey answers",
+      "detail": "Participants reported their own conditions, medicines and habits. The authors say future work should repeat the tests with more accurate labels.",
+      "quote": "the labels used for training and evaluation the downstream classifiers are sub-optimal and future work can quantify these predictions using more accurate labels",
+      "strength": "asserted",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "steps",
+    "title": "Matching a person to themselves teaches the model about their body",
+    "unit": "",
+    "sides": [],
+    "items": [
+      {
+        "label": "Collect watch recordings",
+        "note": "Pulse and heart-electricity clips, with no medical labels",
+        "value": null,
+        "key": false,
+        "doodle": "clock",
+        "side": ""
+      },
+      {
+        "label": "Pick two clips",
+        "note": "Different moments, same person",
+        "value": null,
+        "key": true,
+        "doodle": "person",
+        "side": ""
+      },
+      {
+        "label": "Distort both",
+        "note": "Cut bits out, add noise or stretch time, so matching is not too easy",
+        "value": null,
+        "key": false,
+        "doodle": "gear",
+        "side": ""
+      },
+      {
+        "label": "Match them up",
+        "note": "Pull the pair together and push other people's clips away",
+        "value": null,
+        "key": true,
+        "doodle": "people",
+        "side": ""
+      },
+      {
+        "label": "Get a body summary",
+        "note": "Each clip becomes a list of 256 numbers",
+        "value": null,
+        "key": false,
+        "doodle": "document",
+        "side": ""
+      },
+      {
+        "label": "Add a simple predictor",
+        "note": "Survey answers are used only here, to link summaries to age or illness",
+        "value": null,
+        "key": false,
+        "doodle": "heart",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "Conditions and medicines were self-reported, so the model was scored against what people said, not against confirmed diagnoses.",
+    "Everyone was a US adult with access to an Apple Watch who chose to join. The paper does not test other devices or countries.",
+    "The authors say such models need less labelled data, but they cite earlier work for this. They show no test here against a model trained directly on labels.",
+    "The full training recipe barely beat an existing method, SimCLR, once that method also used same-person pairs: 0.918 against 0.913 for spotting a BMI above 30. The pairing seems to matter most."
+  ],
+  "use": [
+    "When a wearable claims to detect a condition, ask whether it was checked against diagnoses or against survey answers.",
+    "Ask whether a health AI beats simple facts like age, sex, BMI and heart rate. Without that comparison, a good score can mislead.",
+    "Treat raw pulse data as personal: here it gave away age and sex with high accuracy."
+  ],
+  "jargon": [
+    {
+      "term": "PPG",
+      "plain": "A pulse signal made by shining light into the skin and tracking changes in blood flow. The watch records it by itself."
+    },
+    {
+      "term": "ECG",
+      "plain": "A recording of the heart's electrical activity. On the watch, you start it by touching the crown with a finger."
+    },
+    {
+      "term": "Foundation model",
+      "plain": "A model trained once on lots of general data, then reused as a starting point for many tasks."
+    },
+    {
+      "term": "Self-supervised learning",
+      "plain": "Learning from a puzzle built out of the data itself, instead of from answers written by people."
+    },
+    {
+      "term": "Embedding",
+      "plain": "A short list of numbers that sums up a recording, so similar recordings get similar lists."
+    },
+    {
+      "term": "Positive pair",
+      "plain": "Two examples the model is told belong together. Here, two recordings from one person."
+    },
+    {
+      "term": "Linear probing",
+      "plain": "Adding a very simple predictor on top of a finished model to see what information it already holds."
+    },
+    {
+      "term": "AUC",
+      "plain": "A score for how well a test ranks people with a trait above people without it. One is perfect; guessing gets about half."
+    }
+  ],
+  "recall": [
+    {
+      "question": "How can a model learn about bodies without being given any medical labels?",
+      "answer": "It is asked to match two distorted recordings from the same person and separate them from other people's. To do that, it has to pick up lasting features of each person's body."
+    },
+    {
+      "question": "Why did the authors compare the model with age, sex, BMI, ethnicity and heart rate?",
+      "answer": "The model can work out age and sex, and those alone hint at many illnesses. Beating that baseline suggests it picks up something extra."
+    },
+    {
+      "question": "Why do these results not show that the watch can diagnose illness?",
+      "answer": "The conditions came from survey answers, not confirmed diagnoses. The study shows the signals carry related information, not that they work as a medical test."
+    }
+  ],
+  "connections": [],
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "Your watch records your pulse all day, but no doctor has noted what those wiggles mean. How could a computer learn from them?",
+        "doodle": "clock"
+      },
+      "idea": {
+        "text": "Play a matching game: here are two recordings from different moments. Learn to tell that they belong to the same person.",
+        "doodle": "people"
+      },
+      "test": {
+        "text": "They used its summaries to predict survey answers for people held back, and compared that with age, sex, BMI and heart rate.",
+        "doodle": "document"
+      },
+      "result": {
+        "text": "From pulse recordings it guessed age to within 3.19 years on average, and it beat the basic facts on most conditions.",
+        "doodle": "heart"
+      },
+      "catch": {
+        "text": "The illnesses were self-reported. Nobody showed that it matches a doctor's diagnosis.",
+        "doodle": "chat"
+      }
+    },
+    "like": "Like being given two photos of the same stranger from different days and having to match them within a big pile. You learn to ignore the lighting and clothes and notice what stays the same, such as face shape and rough age.",
+    "unlike": "You already know what age looks like in a face, but the model needs a separate step with people's survey answers to link its summaries to age or illness.",
+    "guess": {
+      "question": "The watch takes a passive pulse reading using light, and a heart-electricity reading you start with a finger. Which told the model more about people's health overall?",
+      "options": [
+        "They were about equal",
+        "The heart-electricity reading",
+        "The passive light reading"
+      ],
+      "answer": 2,
+      "why": "The authors suggest the electrical signal may hold less information about these conditions, or their training method may suit it less well. Having fewer electrical recordings did not explain the gap."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "unlabelled-apple-watch-data-taught-an-ai-to-spot-a-43f067c4",
+  "source": {
+    "url": "https://arxiv.org/abs/2312.05409",
+    "title": "Large-scale Training of Foundation Models for Wearable Biosignals",
+    "author": "Abbaspourazad, Salar; Elachqar, Oussama; Miller, Andrew C. and 3 more",
+    "site": "arXiv preprint",
+    "date": "2023-12-08",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 8261,
+    "minutes": 36,
+    "asked": "https://arxiv.org/abs/2312.05409"
+  },
+  "made": "2026-12-26T00:26:25+00:00"
+}

@@ -1,0 +1,242 @@
+{
+  "headline": "AI chatbots often miss facts placed in the middle of a long input",
+  "gist": "The authors gave language models a stack of documents with the answer in just one, then moved that one around. Most models answered best when it came first or last, and worse when it sat in the middle.",
+  "gist_mark": "worse when it sat in the middle",
+  "claim": "Being able to accept a long input does not mean a model uses all of it well. The authors want anyone claiming long-input ability to show that results barely change when the key fact moves.",
+  "stake": "Nelson F. Liu, Kevin Lin, John Hewitt and four others. Funded by Stanford's Center for Research on Foundation Models, with OpenAI credits and Anthropic access; both firms' models were tested. The thanks to a TACL action editor and anonymous reviewers point to peer review, though the site is a preprint server.",
+  "topic": "Language models",
+  "verdict": {
+    "call": "enough",
+    "why": "The main finding is simple and survives summarising; people who build document search or question-answering tools should still open the result tables.",
+    "sections": [
+      "Figure 5 (the U-shaped curves)",
+      "5 Is More Context Is Always Better? A Case Study With Open-Domain QA",
+      "Appendix G Full Multi-Document Question Answering Results"
+    ]
+  },
+  "points": [
+    {
+      "point": "Models did best when the key document came first or last, and worse in between.",
+      "mark": "best when the key document came first or last",
+      "detail": "With 20 documents, GPT-3.5-Turbo was right 75.8% of the time with the answer first, 53.8% with it tenth and 63.2% with it last. The dip was much smaller for some models, such as Claude-1.3.",
+      "quote": "changing the position of relevant information in the input context leads to substantial decreases in model performance",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "A badly placed answer could be worse than giving the model no documents at all.",
+      "mark": "worse than giving the model no documents",
+      "detail": "GPT-3.5-Turbo scored 56.1% from memory alone. In its worst 20- and 30-document cases, it fell below that.",
+      "quote": "in the worst case, performance in 20- and 30-document settings is lower than performance without any input documents",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Versions built to accept longer inputs were not better at using them.",
+      "mark": "longer inputs were not better at using them",
+      "detail": "When the same input fitted both versions of a model, their scores were nearly identical. This held for the GPT-3.5-Turbo and Claude-1.3 pairs.",
+      "quote": "extended-context models are not necessarily better than their non-extended counterparts at using their input context",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Some models even struggled to look up an exact match in a long list.",
+      "mark": "struggled to look up an exact match",
+      "detail": "The list held pairs of random codes, and the model had to return the partner of one code. Claude-1.3 was nearly perfect, but the worst case reported for GPT-3.5-Turbo (16K) was 45.6%.",
+      "quote": "although the synthetic key-value retrieval task only requires identifying exact match within the input context, not all models achieve high performance",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Asking the question before and after the data fixed list lookup but not document questions.",
+      "mark": "fixed list lookup but not document questions",
+      "detail": "All models became near-perfect at the code lookup. With documents, it helped slightly when the answer came first and hurt slightly elsewhere.",
+      "quote": "query-aware contextualization minimally affects performance trends in the multi-document question answering task",
+      "strength": "shown",
+      "checked": true
+    },
+    {
+      "point": "Feeding in more than 20 search results barely improved the answers.",
+      "mark": "more than 20 search results barely improved",
+      "detail": "Going from 20 to 50 documents added about 1.5% for GPT-3.5-Turbo and about 1% for Claude-1.3, while making inputs longer, slower and costlier. The authors suggest better ordering or shorter lists, but did not test those fixes.",
+      "quote": "Using more than 20 retrieved documents only marginally improves reader performance",
+      "strength": "shown",
+      "checked": true
+    }
+  ],
+  "picture": {
+    "kind": "bars",
+    "title": "GPT-3.5-Turbo sags when the answer sits mid-stack (20 documents)",
+    "unit": "%",
+    "sides": [],
+    "items": [
+      {
+        "label": "Answer 1st",
+        "note": "Right answers when the key document opens the stack",
+        "value": 75.8,
+        "key": true,
+        "doodle": "trophy",
+        "side": ""
+      },
+      {
+        "label": "Answer 5th",
+        "note": "Already a steep fall",
+        "value": 57.2,
+        "key": false,
+        "doodle": "document",
+        "side": ""
+      },
+      {
+        "label": "Answer 10th",
+        "note": "The lowest of the five spots tested",
+        "value": 53.8,
+        "key": true,
+        "doodle": "no",
+        "side": ""
+      },
+      {
+        "label": "Answer 15th",
+        "note": "Still in the slump",
+        "value": 55.4,
+        "key": false,
+        "doodle": "book",
+        "side": ""
+      },
+      {
+        "label": "Answer 20th",
+        "note": "Partly recovers at the very end",
+        "value": 63.2,
+        "key": false,
+        "doodle": "flag",
+        "side": ""
+      },
+      {
+        "label": "No documents",
+        "note": "Answering from memory alone, for comparison",
+        "value": 56.1,
+        "key": false,
+        "doodle": "brain",
+        "side": ""
+      }
+    ]
+  },
+  "doubts": [
+    "The size of the dip varies a lot. GPT-3.5-Turbo fell sharply, while Claude-1.3 and MPT-30B-Instruct moved only a few points with 20 documents.",
+    "The document test uses one kind of material: Google questions with answers in Wikipedia paragraphs. Other long texts, such as contracts or chats, were not tested.",
+    "The cause is not settled. The authors call their look at why this happens 'preliminary' and offer several explanations only as hypotheses.",
+    "The models are from 2023, and GPT-4 was tried on only 500 examples because of cost. The paper cannot tell you how newer models behave."
+  ],
+  "use": [
+    "When you give a chatbot a long input, put the most important material at the start or the end.",
+    "Give it fewer, better-chosen documents rather than everything you have.",
+    "When a product advertises long inputs, ask whether accuracy holds when the key fact is moved to the middle."
+  ],
+  "jargon": [
+    {
+      "term": "input context",
+      "plain": "Everything you give the model to read for one request: instructions, documents and question."
+    },
+    {
+      "term": "tokens",
+      "plain": "The small chunks of text a model reads. Input length is counted in them."
+    },
+    {
+      "term": "multi-document question answering",
+      "plain": "A test where the model gets several documents and must find the one that answers a question."
+    },
+    {
+      "term": "distractor",
+      "plain": "A document or entry that does not hold the answer, added to make the search harder."
+    },
+    {
+      "term": "closed-book",
+      "plain": "Answering with no documents, using only what the model learned in training."
+    },
+    {
+      "term": "key-value retrieval",
+      "plain": "A lookup test: given one code from a list of pairs, return its partner."
+    },
+    {
+      "term": "query-aware contextualization",
+      "plain": "Putting the question both before and after the material, so the model knows what to look for as it reads."
+    },
+    {
+      "term": "instruction fine-tuning",
+      "plain": "Extra training on example instructions and replies, so a model follows requests better."
+    }
+  ],
+  "recall": [
+    {
+      "question": "How did the authors show that position itself, not the difficulty of the question, was hurting the models?",
+      "answer": "They kept the question and the answer document the same and changed only where that document sat in the stack. Accuracy changed as it moved."
+    },
+    {
+      "question": "Why is a model that accepts longer inputs not automatically a better choice?",
+      "answer": "Accepting text is different from using it. When an input fitted both the normal and the extended version, the two scored almost the same."
+    },
+    {
+      "question": "Why might adding more search results fail to improve an answer?",
+      "answer": "The right document may be included, but the model has more to sift through and may not use it. Going past 20 documents gave only tiny gains."
+    }
+  ],
+  "connections": [
+    {
+      "id": "a-translator-that-looks-at-all-words-at-once-beat-daff2659",
+      "relation": "builds on",
+      "note": "That design, the Transformer, can in principle reach any word in its input equally well; this paper finds that models built on it often do not in practice."
+    }
+  ],
+  "paper": {
+    "story": {
+      "puzzle": {
+        "text": "You hand a chatbot 20 pages and ask one question. It accepts them all, but does it use page 10 as well as page 1?",
+        "doodle": "robot"
+      },
+      "idea": {
+        "text": "Slip the one page with the answer into different spots in the stack, and watch whether the score moves.",
+        "doodle": "document"
+      },
+      "test": {
+        "text": "They used 2655 real Google questions with 10, 20 or 30 Wikipedia passages, and compared with giving no passages.",
+        "doodle": "globe"
+      },
+      "result": {
+        "text": "With 20 passages, GPT-3.5-Turbo got 75.8% right with the answer first, but 53.8% with it tenth.",
+        "doodle": "trophy"
+      },
+      "catch": {
+        "text": "Nobody yet knows quite why. Some models dipped only a little, and the fixes they propose were not tested.",
+        "doodle": "scales"
+      }
+    },
+    "like": "Like hearing a long shopping list read aloud once: you remember the first few items and the last few, but the ones in the middle slip away.",
+    "unlike": "You forget because the list is gone, while the model still has the whole text in front of it and could technically reach any part.",
+    "guess": {
+      "question": "GPT-3.5-Turbo got 56.1% right with no documents. What happened when it was given 20, with the answer in the tenth?",
+      "options": [
+        "It stayed exactly the same",
+        "It rose to nearly 90%",
+        "It dropped slightly below 56.1%"
+      ],
+      "answer": 2,
+      "why": "The model made poor use of material in the middle of its input, so the extra pages did not pay off. Given only the one right document, it scored 88.3%."
+    }
+  },
+  "unknown_numbers": [],
+  "id": "ai-chatbots-often-miss-facts-placed-in-the-middle-bce30edd",
+  "source": {
+    "url": "https://arxiv.org/abs/2307.03172",
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "author": "Liu, Nelson F.; Lin, Kevin; Hewitt, John and 4 more",
+    "site": "arXiv preprint",
+    "date": "2023-07-06",
+    "kind": "paper",
+    "shared_by": "",
+    "shared_note": "",
+    "warnings": [],
+    "words": 6692,
+    "minutes": 29,
+    "asked": "https://arxiv.org/abs/2307.03172"
+  },
+  "made": "2026-12-26T00:23:03+00:00"
+}
